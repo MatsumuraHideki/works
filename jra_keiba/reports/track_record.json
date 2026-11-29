@@ -262,6 +262,20 @@
   "odds_time": "2026-11-29 15:59:12",
   "tickets": 14,
   "stake": 5000,
-  "settled": false
+  "settled": true,
+  "a_tickets": 0,
+  "a_stake": 0,
+  "a_return": 0,
+  "a_picks": [],
+  "drift": [],
+  "return": 0,
+  "hits": [],
+  "top3": [
+   "5 レイピア",
+   "3 ヤブサメ",
+   "7 リリージョワ"
+  ],
+  "source": "当日の結果ページ",
+  "model_top": "7 リリージョワ"
  }
 ]
