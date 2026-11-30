@@ -145,6 +145,15 @@ SELECTIONS = {
     "ワイド抜き 期待値の高い順に5点": lambda c, top: _top(_core(c, 1.0, ("馬連", "三連複")) | _win(c, betting.WIN_EV), c["ev"], 5),
     "単勝だけ（期待値1.00以上・5倍未満）": lambda c, top: np.flatnonzero(_win(c, 1.00) & (c["odds"] < 5)),
     "単勝だけ（期待値1.00以上・10倍未満）": lambda c, top: np.flatnonzero(_win(c, 1.00) & (c["odds"] < 10)),
+    "期待値0.90以上 ワイド抜き 当たりやすい順に20点": lambda c, top: _top(
+        _core(c, 0.9, ("馬連", "三連複")) | _win(c, 0.9), c["p"], 20),
+    "期待値0.80以上 ワイド抜き 当たりやすい順に20点": lambda c, top: _top(
+        _core(c, 0.8, ("馬連", "三連複")) | _win(c, 0.8), c["p"], 20),
+    "期待値を問わず 馬連・三連複 当たりやすい順に20点": lambda c, top: _top(_core(c, 0.0, ("馬連", "三連複")), c["p"], 20),
+    "期待値を問わず 馬連・三連複 当たりやすい順に10点": lambda c, top: _top(_core(c, 0.0, ("馬連", "三連複")), c["p"], 10),
+    "期待値を問わず 馬連 当たりやすい順に5点": lambda c, top: _top(_core(c, 0.0, ("馬連",)), c["p"], 5),
+    "期待値を問わず 単勝・馬連・三連複 当たりやすい順に10点": lambda c, top: _top(
+        _core(c, 0.0, ("馬連", "三連複")) | _win(c, 0.0), c["p"], 10),
     "モデル1位の馬を含む買い目だけ（20点）": lambda c, top: _top(
         (_core(c) | _win(c, betting.WIN_EV)) & np.array([top in k for k in c["keys"]]), c["p"], 20),
     "モデル1位の馬を含まない買い目だけ（20点）": lambda c, top: _top(
@@ -402,6 +411,103 @@ def exp_place_model(o: pd.DataFrame, tables: dict, pay: dict, lam2: float, lam3:
     return rows
 
 
+# ------------------------------------------------------------------ 6. odds before the close
+
+def load_snapshots() -> pd.DataFrame:
+    """Pre-race 単勝 boards (keiba.oddswatch) joined with the final odds and the result."""
+    files = sorted((features.RAW / "odds_snapshots").glob("*.csv.gz"))
+    if not files:
+        return pd.DataFrame()
+    snap = pd.concat([pd.read_csv(p, dtype={"race_id": str}) for p in files], ignore_index=True)
+    if "lead" not in snap.columns:
+        snap["lead"] = np.nan
+    snap["lead"] = snap["lead"].fillna(15.0)
+    _, res, _ = features.load_raw()
+    fin = res[["race_id", "number", "win_odds", "finish"]].rename(columns={"win_odds": "final"}).copy()
+    fin["number"] = pd.to_numeric(fin["number"], errors="coerce")
+    d = snap.merge(fin, on=["race_id", "number"], how="inner")
+    d = d[(d["odds"] > 0) & (d["final"] > 0)].copy()
+    d["lr"] = np.log(d["final"] / d["odds"])          # > 0: the horse drifted out after the snapshot
+    d["win"] = (pd.to_numeric(d["finish"], errors="coerce") == 1).astype(float)
+    return d
+
+
+BANDS = [0, 5, 10, 20, 50, 1e9]
+BAND_LABELS = ["5倍未満", "5〜10倍", "10〜20倍", "20〜50倍", "50倍以上"]
+
+
+def exp_odds_drift() -> dict:
+    """How far the 単勝 odds still move between N minutes before post and the close."""
+    d = load_snapshots()
+    if not len(d):
+        return {}
+    d["band"] = pd.cut(d["odds"], BANDS, labels=BAND_LABELS)
+    out = {"races": int(d["race_id"].nunique()), "days": int(d["race_id"].str[:4].nunique() and
+                                                           d["fetched_at"].str[:10].nunique()), "by_lead": [], "by_band": []}
+    for lead, g in d.groupby("lead"):
+        fav = g[g["odds"] < 10]
+        w = g[g["win"] == 1]
+        short = g[g["lr"] < -0.10]
+        out["by_lead"].append({
+            "lead": float(lead), "races": int(g["race_id"].nunique()), "runners": len(g),
+            "sd": float(g["lr"].std()), "sd_fav": float(fav["lr"].std()), "mean_fav": float(fav["lr"].mean()),
+            "winner_shift": float(w["lr"].mean()) if len(w) else np.nan,
+            "short_share": float((g["lr"] < -0.10).mean()),
+            "short_win": float(short["win"].mean()) if len(short) else np.nan,
+            "short_implied": float((0.8 / short["odds"]).mean()) if len(short) else np.nan})
+        for band, b in g.groupby("band", observed=True):
+            out["by_band"].append({"lead": float(lead), "band": str(band), "runners": len(b),
+                                   "mean": float(b["lr"].mean()), "sd": float(b["lr"].std())})
+    return out
+
+
+def exp_ev_replay(art: dict) -> list[dict]:
+    """Run the model on the odds as they stood N minutes before post, pick the 単勝 bets it
+    would have published, and see what their expected value was at the final odds.
+
+    Only races after the model's training data are used, so this is what a prediction made
+    at that moment would really have been. Few races so far: read it as a direction."""
+    snap = load_snapshots()
+    if not len(snap):
+        return []
+    df = features.build_features(use_pedigree=bool(art.get("pedigree")), use_horse_runs=bool(art.get("horse_runs")),
+                                 log=lambda *a: None)
+    df = df[(df["date"] > pd.Timestamp(art["trained_through"])) & df["race_id"].isin(set(snap["race_id"]))]
+    if not len(df):
+        return []
+    boosters = pipeline.boosters(art)
+    feats = art["feats"]
+    for f_ in feats:
+        if f_ not in df.columns:
+            df[f_] = np.nan
+
+    def probs(rows: pd.DataFrame, odds_col: str) -> pd.Series:
+        r = model.add_market_features(rows, odds_col)
+        s = model.predict_stage1(boosters, r, feats)
+        r["s_win"], r["s_top3"], r["s_res"] = s["s_win"], s["s_top3"], s["s_res"]
+        return pd.Series(model.Stage2(pipeline.FULL_COLS, np.asarray(art["s2_full"])).predict(r), index=rows.index)
+
+    out = []
+    for lead, g in snap.groupby("lead"):
+        rows = df.merge(g[["race_id", "number", "odds", "final"]], on=["race_id", "number"], how="inner")
+        full = rows.groupby("race_id")["odds"].transform("size") == rows.groupby("race_id")["horse_id"].transform("size")
+        rows = rows[full & rows["final"].notna()].reset_index(drop=True)
+        if not len(rows):
+            continue
+        rows["p_then"] = probs(rows, "odds")
+        rows["p_close"] = probs(rows, "final")
+        rows["ev_then"] = rows["p_then"] * rows["odds"]
+        rows["ret"] = rows["win"] * rows["final"]
+        for thr in (1.00, 1.10):
+            s = rows[(rows["ev_then"] >= thr) & (rows["p_then"] >= 0.01)]
+            out.append({"lead": float(lead), "thr": thr, "races": int(rows["race_id"].nunique()), "bets": len(s),
+                        "ev_then": float(s["ev_then"].mean()) if len(s) else np.nan,
+                        "ev_same_p": float((s["p_then"] * s["final"]).mean()) if len(s) else np.nan,
+                        "ev_close": float((s["p_close"] * s["final"]).mean()) if len(s) else np.nan,
+                        "roi": float(s["ret"].mean()) if len(s) else np.nan})
+    return out
+
+
 # ------------------------------------------------------------------ report
 
 def _pc(v) -> str:
@@ -522,6 +628,35 @@ def write_report(res: dict) -> str:
         b = r["期待値1.15以上"]
         out.append(f"| {r['variant']} | {r['trio_loglik']:.3f} | {_cells(r['期待値1.00以上'])} | "
                    f"**{_pc(b['all']['roi'])}** | {_pc(b['conf']['roi'])} |")
+    dr = res.get("odds_drift") or {}
+    if dr.get("by_lead"):
+        out += ["", "## 6. 発走前のオッズは、締切までにどれだけ動くか\n",
+                f"開催日の全レースについて、発走の何分か前の単勝オッズを記録し、確定オッズと比べました（{dr['races']} レース）。"
+                "「ずれ」は確定オッズ ÷ その時点のオッズのばらつき（対数の標準偏差）で、0.10 なら 1 割前後動くという意味です。"
+                "検証（上の 1〜5）は確定オッズで計算しているので、ここのずれの分だけ実際の成績は検証より悪くなります。\n",
+                "| 発走の何分前 | レース数 | 全馬のずれ | 10倍未満の馬のずれ | 10倍未満の平均変化 | 勝ち馬の平均変化 | 1割以上下がった馬の勝率（その時点のオッズが示す勝率） |",
+                "|---|---|---|---|---|---|---|"]
+        for r in sorted(dr["by_lead"], key=lambda r: -r["lead"]):
+            out.append(f"| {r['lead']:g} 分前 | {r['races']} | {r['sd']:.2f} | {r['sd_fav']:.2f} | {(np.exp(r['mean_fav']) - 1) * 100:+.0f}% | "
+                       f"{(np.exp(r['winner_shift']) - 1) * 100:+.0f}% | {_pc(r['short_win'])}（{_pc(r['short_implied'])}） |")
+        out += ["", "オッズ帯ごとの平均変化（＋は確定までにオッズが上がる）:\n",
+                "| 発走の何分前 | " + " | ".join(BAND_LABELS) + " |", "|---|" + "---|" * len(BAND_LABELS)]
+        for lead in sorted({r["lead"] for r in dr["by_band"]}, reverse=True):
+            cells = []
+            for b in BAND_LABELS:
+                r = next((x for x in dr["by_band"] if x["lead"] == lead and x["band"] == b), None)
+                cells.append("—" if r is None else f"{(np.exp(r['mean']) - 1) * 100:+.0f}%（ずれ {r['sd']:.2f}）")
+            out.append(f"| {lead:g} 分前 | " + " | ".join(cells) + " |")
+    rp = res.get("ev_replay") or []
+    if rp:
+        out += ["", "その時点のオッズでモデルを動かし、単勝の買い目を選んだ場合に、確定オッズで見た期待値がどうなったか"
+                "（モデルの学習に使っていないレースだけ。レース数が少ないので目安）:\n",
+                "| 発走の何分前 | 基準 | レース数 | 点数 | 選んだ時点の期待値 | 確定オッズでの期待値（勝率そのまま） | 確定オッズでの期待値（勝率も計算し直し） | 実際の回収率 |",
+                "|---|---|---|---|---|---|---|---|"]
+        for r in sorted(rp, key=lambda r: (r["thr"], -r["lead"])):
+            f2 = lambda v: "—" if v is None or np.isnan(v) else f"{v:.2f}"
+            out.append(f"| {r['lead']:g} 分前 | 期待値{r['thr']:.2f}以上 | {r['races']} | {r['bets']} | {f2(r['ev_then'])} | "
+                       f"{f2(r['ev_same_p'])} | {f2(r['ev_close'])} | {_pc(r['roi'])} |")
     out.append("")
     text = "\n".join(out)
     (ROOT / "reports" / "experiments.md").write_text(text)
@@ -567,6 +702,9 @@ def main(argv: list[str] | None = None) -> int:
         res["stage2"] = exp_stage2(o, heads)
     if run("place"):
         res["place_model"] = exp_place_model(o, tables, pay, art["lam2"], art["lam3"], heads)
+    if run("drift"):
+        res["odds_drift"] = exp_odds_drift()
+        res["ev_replay"] = exp_ev_replay(art)
     res["takeaways"] = takeaways(res)
     write_report(res)
     return 0
