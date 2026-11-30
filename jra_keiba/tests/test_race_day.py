@@ -106,3 +106,24 @@ def test_horse_collection_survives_a_site_timeout(tmp_path, monkeypatch):
     assert set(state["horse_runs_done"]) == {"h1", "h3"}            # h2 is left for a later run
     saved = pd.read_csv(raw / "horse_runs.csv.gz", dtype={"horse_id": str})
     assert set(saved["horse_id"]) == {"h1", "h3"}
+
+
+def test_month_is_not_complete_while_a_recent_race_day_is_unlisted(tmp_path, monkeypatch):
+    """The database lists a weekend's races a day or two late. A month that has ended must not
+    be marked complete while one of its recent race days still lists nothing."""
+    import datetime as dt
+    from keiba import netkeiba as nk
+    from keiba import scrape
+
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    monkeypatch.setattr(scrape, "RAW", raw)
+    monkeypatch.setattr(scrape, "today_jst", lambda: dt.date(2026, 12, 1))
+    monkeypatch.setattr(scrape, "kaisai_dates", lambda f, ym: ["20261128", "20261129"])
+    monkeypatch.setattr(scrape, "fetch_text", lambda f, url, referer=None: "")
+    monkeypatch.setattr(nk, "parse_db_race_list", lambda html: [])
+    complete, n = scrape.scrape_month(None, "202611", deadline=float("inf"))
+    assert (complete, n) == (False, 0)
+    monkeypatch.setattr(scrape, "today_jst", lambda: dt.date(2027, 1, 15))     # long past: nothing more will come
+    complete, n = scrape.scrape_month(None, "202611", deadline=float("inf"))
+    assert (complete, n) == (True, 0)

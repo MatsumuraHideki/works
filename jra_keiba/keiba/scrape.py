@@ -120,6 +120,13 @@ def scrape_month(f: Fetcher, ym: str, deadline: float) -> tuple[bool, int]:
                 complete = False
                 continue
             ids = nk.parse_db_race_list(fetch_text(f, nk.url_db_race_list(date)))
+            recent = date >= (today_jst() - dt.timedelta(days=10)).strftime("%Y%m%d")
+            if recent:
+                print(f"  {date}: {len(ids)} races listed, {sum(r in have for r in ids)} already saved", flush=True)
+            if not ids and recent:
+                # A race day whose list is still empty has not been published yet: without
+                # this the month would be marked complete and the day never fetched.
+                complete = False
             for rid in ids:
                 if rid in have:
                     continue
