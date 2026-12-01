@@ -498,9 +498,17 @@ def exp_ev_replay(art: dict) -> list[dict]:
         rows["p_close"] = probs(rows, "final")
         rows["ev_then"] = rows["p_then"] * rows["odds"]
         rows["ret"] = rows["win"] * rows["final"]
+        rows["ev_final"] = rows["p_close"] * rows["final"]
+        won = rows[rows["win"] == 1]
+        ll = lambda v: float(-np.log(np.clip(v, 1e-6, None)).mean()) if len(won) else np.nan
+        fit = {"ll_then": ll(won["p_then"]), "ll_mkt_then": ll(0.8 / won["odds"]),
+               "ll_close": ll(won["p_close"]), "ll_mkt_close": ll(0.8 / won["final"])}
         for thr in (1.00, 1.10):
             s = rows[(rows["ev_then"] >= thr) & (rows["p_then"] >= 0.01)]
+            c = rows[(rows["ev_final"] >= thr) & (rows["p_close"] >= 0.01)]
             out.append({"lead": float(lead), "thr": thr, "races": int(rows["race_id"].nunique()), "bets": len(s),
+                        "close_bets": len(c), "both": int(len(s.index.intersection(c.index))),
+                        "move": float(np.log(s["final"] / s["odds"]).mean()) if len(s) else np.nan, **fit,
                         "ev_then": float(s["ev_then"].mean()) if len(s) else np.nan,
                         "ev_same_p": float((s["p_then"] * s["final"]).mean()) if len(s) else np.nan,
                         "ev_close": float((s["p_close"] * s["final"]).mean()) if len(s) else np.nan,
@@ -653,10 +661,22 @@ def write_report(res: dict) -> str:
                 "（モデルの学習に使っていないレースだけ。レース数が少ないので目安）:\n",
                 "| 発走の何分前 | 基準 | レース数 | 点数 | 選んだ時点の期待値 | 確定オッズでの期待値（勝率そのまま） | 確定オッズでの期待値（勝率も計算し直し） | 実際の回収率 |",
                 "|---|---|---|---|---|---|---|---|"]
+        f2 = lambda v: "—" if v is None or np.isnan(v) else f"{v:.2f}"
         for r in sorted(rp, key=lambda r: (r["thr"], -r["lead"])):
-            f2 = lambda v: "—" if v is None or np.isnan(v) else f"{v:.2f}"
             out.append(f"| {r['lead']:g} 分前 | 期待値{r['thr']:.2f}以上 | {r['races']} | {r['bets']} | {f2(r['ev_then'])} | "
                        f"{f2(r['ev_same_p'])} | {f2(r['ev_close'])} | {_pc(r['roi'])} |")
+        if "close_bets" in rp[0]:
+            out += ["", "予想を出す時刻を遅らせると、確定オッズで選んだ場合の買い目にどれだけ近づくか（期待値 1.00 以上）。"
+                    "「選んだ馬のオッズの変化」がマイナスなら、モデルが買いと見た馬はそのあと売れて配当が下がったという意味:\n",
+                    "| 発走の何分前 | 選んだ点数 | 確定オッズなら選ぶ点数 | 両方に入る点数 | 選んだ馬のオッズの変化 |", "|---|---|---|---|---|"]
+            for r in sorted((r for r in rp if r["thr"] == 1.00), key=lambda r: -r["lead"]):
+                mv = "—" if np.isnan(r["move"]) else f"{(np.exp(r['move']) - 1) * 100:+.0f}%"
+                out.append(f"| {r['lead']:g} 分前 | {r['bets']} | {r['close_bets']} | {r['both']} | {mv} |")
+            out += ["", "勝ち馬の当てやすさ（小さいほど良い。同じレースでの比較）。その時点のオッズより確定オッズのほうがずっと良く当たるなら、"
+                    "締切直前に入るお金が多くの情報を持っているということ:\n",
+                    "| 発走の何分前 | その時点のオッズだけ | その時点のオッズ＋モデル | 確定オッズだけ | 確定オッズ＋モデル |", "|---|---|---|---|---|"]
+            for r in sorted((r for r in rp if r["thr"] == 1.00), key=lambda r: -r["lead"]):
+                out.append(f"| {r['lead']:g} 分前 | {r['ll_mkt_then']:.3f} | {r['ll_then']:.3f} | {r['ll_mkt_close']:.3f} | {r['ll_close']:.3f} |")
     out.append("")
     text = "\n".join(out)
     (ROOT / "reports" / "experiments.md").write_text(text)

@@ -50,6 +50,10 @@ netkeiba の取得はすべて GitHub Actions 経由です（トリガーファ�
 
 ## 発走 17 分前：直前予想
 
+時刻は 17 分前のままにしている（12/1 集計、11/28–29 の 46 レース）。10 分前・5 分前に遅らせても、
+確定オッズで選ぶ買い目との重なりは 13 点中 11 → 12 点とほぼ変わらず、5 分前では買う時間が残らないため。
+オッズの記録が増えたら `python3 -W ignore -m keiba.lab drift` で `reports/experiments.md` の 6 を見直す。
+
 1. `git pull --rebase`。
 2. `predict_trigger.json` を `dates: "<YYYYMMDD>"`、`cards_only: true`、`results: ""`、`requested_at: <今>` にして push。
 3. 「Update race cards and odds」のコミットを待って pull（約 1 分半）。
