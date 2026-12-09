@@ -3,23 +3,23 @@
  "chunks": [
   {
    "cmd": "results",
-   "from": "2026-11",
-   "to": "2026-10",
+   "from": "2026-12",
+   "to": "2026-11",
    "max_minutes": 60
   },
   {
    "cmd": "odds",
-   "from": "2026-11",
-   "to": "2026-10",
+   "from": "2026-12",
+   "to": "2026-11",
    "max_minutes": 60,
    "args": "--op-class --types 1,4,5,7"
   },
   {
    "cmd": "horses",
-   "from": "2026-11",
+   "from": "2026-12",
    "to": "2010-01",
    "max_minutes": 180
   }
  ],
- "requested_at": "2026-12-01T12:31:00Z"
+ "requested_at": "2026-12-09T02:41:00Z"
 }
