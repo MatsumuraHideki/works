@@ -1,6 +1,6 @@
 {
  "date": "",
  "lead": "30,15,10,5",
- "requested_at": "2026-11-28T23:59:08Z",
+ "requested_at": "2026-12-11T23:58:33Z",
  "note": "Pushing a change to this file starts jra-odds-watch: the win odds of every race of the day (empty date = today in Japan) are recorded about `lead` minutes before post time."
 }
