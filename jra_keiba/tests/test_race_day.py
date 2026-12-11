@@ -127,3 +127,28 @@ def test_month_is_not_complete_while_a_recent_race_day_is_unlisted(tmp_path, mon
     monkeypatch.setattr(scrape, "today_jst", lambda: dt.date(2027, 1, 15))     # long past: nothing more will come
     complete, n = scrape.scrape_month(None, "202611", deadline=float("inf"))
     assert (complete, n) == (True, 0)
+
+
+def test_refused_horse_pages_are_not_asked_again_and_the_card_survives(tmp_path, monkeypatch):
+    """The horse pages' host refusing must cost neither the card nor further requests."""
+    from keiba import cards
+    from keiba.scrape import Blocked
+    monkeypatch.setattr(cards, "CARDS", tmp_path)
+    monkeypatch.setitem(cards.HORSE_PAGES, "refused", False)
+    (tmp_path / "horses").mkdir()
+    (tmp_path / "horses" / "h_old.json").write_text(
+        '{"fetched": "2020-01-01", "runs": [{"horse_id": "h_old", "date": "2019-12-01"}]}')
+    asked = []
+
+    def refuse(f, url, referer=None):
+        asked.append(url)
+        raise Blocked(f"HTTP 403 for {url}")
+
+    monkeypatch.setattr(cards, "fetch_text", refuse)
+    card = {"runners": [{"horse_id": "h1"}, {"horse_id": "h2"}, {"horse_id": "h_old"}]}
+    out = cards.horse_runs(object(), card)
+    assert len(asked) == 1                              # one refusal, then silence
+    assert [r["horse_id"] for r in out] == ["h_old"]    # the saved copy is used whatever its age
+    asked.clear()
+    monkeypatch.setitem(cards.HORSE_PAGES, "refused", False)
+    assert cards.horse_runs(None, card) == out and not asked   # --no-horse-pages asks nothing

@@ -72,10 +72,17 @@ def fetch_card(f: Fetcher, race_id: str, listed: dict | None = None) -> dict | N
 HORSE_CACHE_DAYS = 3
 
 
-def horse_runs(f: Fetcher, card: dict) -> list[dict]:
+HORSE_PAGES = {"refused": False}     # set once the horse pages' host refuses a request
+
+
+def horse_runs(f: Fetcher | None, card: dict) -> list[dict]:
     """Runs outside JRA of the card's horses, read from each horse's result page so that a
     recent local or overseas run is known on race day. One request per horse, cached for a
-    few days in data/cards/horses/ (the first fetch of a card takes about a minute)."""
+    few days in data/cards/horses/ (the first fetch of a card takes about a minute).
+
+    The pages live on another host than the cards. With ``f=None``, or once that host has
+    refused a request, nothing more is asked of it: saved copies are used whatever their age
+    and the weekly collection (data/raw/horse_runs.csv.gz) covers the rest."""
     cache = CARDS / "horses"
     cache.mkdir(parents=True, exist_ok=True)
     today = today_jst()
@@ -85,12 +92,22 @@ def horse_runs(f: Fetcher, card: dict) -> list[dict]:
         if not hid or r.get("cancelled"):
             continue
         p = cache / f"{hid}.json"
+        offline = f is None or HORSE_PAGES["refused"]
         if p.exists():
             saved = json.loads(p.read_text())
-            if (today - dt.date.fromisoformat(saved["fetched"])).days <= HORSE_CACHE_DAYS:
+            if offline or (today - dt.date.fromisoformat(saved["fetched"])).days <= HORSE_CACHE_DAYS:
                 out += saved["runs"]
                 continue
-        runs = nk.parse_horse_runs(fetch_text(f, nk.url_horse_result(hid)), hid)
+        if offline:
+            continue
+        try:
+            text = fetch_text(f, nk.url_horse_result(hid))
+        except Blocked as exc:
+            HORSE_PAGES["refused"] = True
+            print(f"horse pages refused ({exc}): not asked again in this run; "
+                  "runs outside JRA come from the weekly collection", flush=True)
+            continue
+        runs = nk.parse_horse_runs(text, hid)
         if runs is None:
             continue
         keep = [{k: g[k] for k in ("horse_id", "date", "venue", "n_runners", "finish", "popularity")}
@@ -141,6 +158,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--grades", default="G1,G2,G3", help="comma separated grades, or 'all'")
     ap.add_argument("--interval", type=float, default=2.0)
     ap.add_argument("--results", default="", help="comma separated race ids: save their result and payouts instead")
+    ap.add_argument("--no-horse-pages", action="store_true",
+                    help="do not read the runners' result pages (their host is separate from the cards')")
     args = ap.parse_args(argv)
     f = Fetcher(min_interval=args.interval)
     if args.results:
@@ -182,9 +201,7 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"card {r['race_id']}: earlier races of the day not read ({exc})", flush=True)
                     card["day_races"] = []
                 try:        # recent runs outside JRA of the runners
-                    card["horse_runs"] = horse_runs(f, card)
-                except Blocked:
-                    raise
+                    card["horse_runs"] = horse_runs(None if args.no_horse_pages else f, card)
                 except Exception as exc:
                     print(f"card {r['race_id']}: runs outside JRA not read ({exc})", flush=True)
                     card["horse_runs"] = []

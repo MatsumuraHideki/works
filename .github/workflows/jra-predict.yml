@@ -64,8 +64,12 @@ jobs:
               exit 0
             fi
             echo "cards_only=$(jq -r '.cards_only // false' predict_trigger.json)" >> "$GITHUB_OUTPUT"
+            # horse_pages=false: do not read the runners' result pages (db.netkeiba.com)
+            if [ "$(jq -r 'if .horse_pages == false then "no" else "yes" end' predict_trigger.json)" = "no" ]; then
+              HORSE_PAGES="--no-horse-pages"
+            fi
           fi
-          python -m keiba.cards --grades "$GRADES" ${DATES:+--dates "$DATES"}
+          python -m keiba.cards --grades "$GRADES" ${DATES:+--dates "$DATES"} ${HORSE_PAGES:-}
       - name: Commit cards
         run: |
           git config user.name "github-actions[bot]"
