@@ -1,0 +1,510 @@
+{
+ "race": {
+  "race_id": "202606050411",
+  "name": "カペラS",
+  "grade": "G3",
+  "race_no": 11,
+  "place": "中山",
+  "date": "2026-12-13",
+  "start_time": "15:20",
+  "surface": "ダ",
+  "distance": 1200,
+  "direction": "右",
+  "inout": null,
+  "weather": null,
+  "going": null,
+  "kai": 5,
+  "day": 4,
+  "cond": "サラ系3歳以上 オープン (国際)(指) 別定",
+  "class": "OP",
+  "course_raw": "15:20発走 / ダ1200m 右\n\n/ 予報 / 直線:弱横風",
+  "n_runners": 16
+ },
+ "runners": [
+  {
+   "race_id": "202606050411",
+   "row_id": "2",
+   "bracket": 1.0,
+   "number": 1.0,
+   "horse_id": "2019101975",
+   "horse_name": "ナムラフランク",
+   "sex": "牡",
+   "age": 7.0,
+   "weight_carried": 57.0,
+   "jockey_id": "01184",
+   "jockey_name": "原",
+   "trainer_id": "01111",
+   "trainer_name": "鈴木孝",
+   "trainer_region": "西",
+   "body_weight": null,
+   "body_weight_diff": null,
+   "cancelled": false
+  },
+  {
+   "race_id": "202606050411",
+   "row_id": "1",
+   "bracket": 1.0,
+   "number": 2.0,
+   "horse_id": "2019101633",
+   "horse_name": "サンライズアムール",
+   "sex": "牡",
+   "age": 7.0,
+   "weight_carried": 57.0,
+   "jockey_id": "01015",
+   "jockey_name": "古川吉",
+   "trainer_id": "01185",
+   "trainer_name": "小林",
+   "trainer_region": "西",
+   "body_weight": null,
+   "body_weight_diff": null,
+   "cancelled": false
+  },
+  {
+   "race_id": "202606050411",
+   "row_id": "19",
+   "bracket": 2.0,
+   "number": 3.0,
+   "horse_id": "2022110137",
+   "horse_name": "ドラゴンウェルズ",
+   "sex": "牡",
+   "age": 4.0,
+   "weight_carried": 58.0,
+   "jockey_id": "05386",
+   "jockey_name": "戸崎圭",
+   "trainer_id": "01055",
+   "trainer_name": "藤原",
+   "trainer_region": "西",
+   "body_weight": null,
+   "body_weight_diff": null,
+   "cancelled": false
+  },
+  {
+   "race_id": "202606050411",
+   "row_id": "16",
+   "bracket": 2.0,
+   "number": 4.0,
+   "horse_id": "2022106394",
+   "horse_name": "クラスペディア",
+   "sex": "牡",
+   "age": 4.0,
+   "weight_carried": 57.0,
+   "jockey_id": "01166",
+   "jockey_name": "川又",
+   "trainer_id": "01198",
+   "trainer_name": "河嶋",
+   "trainer_region": "西",
+   "body_weight": null,
+   "body_weight_diff": null,
+   "cancelled": false
+  },
+  {
+   "race_id": "202606050411",
+   "row_id": "21",
+   "bracket": 3.0,
+   "number": 5.0,
+   "horse_id": "2021104461",
+   "horse_name": "ガビーズシスター",
+   "sex": "牝",
+   "age": 5.0,
+   "weight_carried": 55.0,
+   "jockey_id": "01095",
+   "jockey_name": "吉田隼",
+   "trainer_id": "a03d7",
+   "trainer_name": "坂井英",
+   "trainer_region": "地",
+   "body_weight": null,
+   "body_weight_diff": null,
+   "cancelled": false
+  },
+  {
+   "race_id": "202606050411",
+   "row_id": "8",
+   "bracket": 3.0,
+   "number": 6.0,
+   "horse_id": "2021100768",
+   "horse_name": "ジョーローリット",
+   "sex": "牝",
+   "age": 5.0,
+   "weight_carried": 55.0,
+   "jockey_id": "01179",
+   "jockey_name": "菅原明",
+   "trainer_id": "01039",
+   "trainer_name": "中竹",
+   "trainer_region": "西",
+   "body_weight": null,
+   "body_weight_diff": null,
+   "cancelled": false
+  },
+  {
+   "race_id": "202606050411",
+   "row_id": "7",
+   "bracket": 4.0,
+   "number": 7.0,
+   "horse_id": "2021100114",
+   "horse_name": "ブレーザー",
+   "sex": "牡",
+   "age": 5.0,
+   "weight_carried": 57.0,
+   "jockey_id": "01075",
+   "jockey_name": "田辺",
+   "trainer_id": "01177",
+   "trainer_name": "伊坂",
+   "trainer_region": "東",
+   "body_weight": null,
+   "body_weight_diff": null,
+   "cancelled": false
+  },
+  {
+   "race_id": "202606050411",
+   "row_id": "17",
+   "bracket": 4.0,
+   "number": 8.0,
+   "horse_id": "2022106610",
+   "horse_name": "ヤマニンチェルキ",
+   "sex": "牡",
+   "age": 4.0,
+   "weight_carried": 58.0,
+   "jockey_id": "01170",
+   "jockey_name": "横山武",
+   "trainer_id": "01186",
+   "trainer_name": "中村",
+   "trainer_region": "西",
+   "body_weight": null,
+   "body_weight_diff": null,
+   "cancelled": false
+  },
+  {
+   "race_id": "202606050411",
+   "row_id": "15",
+   "bracket": 5.0,
+   "number": 9.0,
+   "horse_id": "2022105495",
+   "horse_name": "マーゴットゲイン",
+   "sex": "牡",
+   "age": 4.0,
+   "weight_carried": 57.0,
+   "jockey_id": "01162",
+   "jockey_name": "木幡巧",
+   "trainer_id": "01177",
+   "trainer_name": "伊坂",
+   "trainer_region": "東",
+   "body_weight": null,
+   "body_weight_diff": null,
+   "cancelled": false
+  },
+  {
+   "race_id": "202606050411",
+   "row_id": "20",
+   "bracket": 5.0,
+   "number": 10.0,
+   "horse_id": "2023110090",
+   "horse_name": "エコロレーヴ",
+   "sex": "牡",
+   "age": 3.0,
+   "weight_carried": 56.0,
+   "jockey_id": "05626",
+   "jockey_name": "マーカンド",
+   "trainer_id": "00427",
+   "trainer_name": "森秀",
+   "trainer_region": "西",
+   "body_weight": null,
+   "body_weight_diff": null,
+   "cancelled": false
+  },
+  {
+   "race_id": "202606050411",
+   "row_id": "10",
+   "bracket": 6.0,
+   "number": 11.0,
+   "horse_id": "2021110164",
+   "horse_name": "インビンシブルパパ",
+   "sex": "牡",
+   "age": 5.0,
+   "weight_carried": 57.0,
+   "jockey_id": "01185",
+   "jockey_name": "小沢",
+   "trainer_id": "01109",
+   "trainer_name": "伊藤大",
+   "trainer_region": "東",
+   "body_weight": null,
+   "body_weight_diff": null,
+   "cancelled": false
+  },
+  {
+   "race_id": "202606050411",
+   "row_id": "3",
+   "bracket": 6.0,
+   "number": 12.0,
+   "horse_id": "2019102238",
+   "horse_name": "クロジシジョー",
+   "sex": "牡",
+   "age": 7.0,
+   "weight_carried": 57.0,
+   "jockey_id": "01144",
+   "jockey_name": "菱田",
+   "trainer_id": "01066",
+   "trainer_name": "岡田",
+   "trainer_region": "西",
+   "body_weight": null,
+   "body_weight_diff": null,
+   "cancelled": false
+  },
+  {
+   "race_id": "202606050411",
+   "row_id": "5",
+   "bracket": 7.0,
+   "number": 13.0,
+   "horse_id": "2020103876",
+   "horse_name": "モンドプリューム",
+   "sex": "牡",
+   "age": 6.0,
+   "weight_carried": 57.0,
+   "jockey_id": "01169",
+   "jockey_name": "武藤",
+   "trainer_id": "01094",
+   "trainer_name": "水野",
+   "trainer_region": "東",
+   "body_weight": null,
+   "body_weight_diff": null,
+   "cancelled": false
+  },
+  {
+   "race_id": "202606050411",
+   "row_id": "22",
+   "bracket": 7.0,
+   "number": 14.0,
+   "horse_id": "2023100496",
+   "horse_name": "ベストグリーン",
+   "sex": "牡",
+   "age": 3.0,
+   "weight_carried": 57.0,
+   "jockey_id": "01140",
+   "jockey_name": "横山和",
+   "trainer_id": "05630",
+   "trainer_name": "田中淳",
+   "trainer_region": "地",
+   "body_weight": null,
+   "body_weight_diff": null,
+   "cancelled": false
+  },
+  {
+   "race_id": "202606050411",
+   "row_id": "11",
+   "bracket": 8.0,
+   "number": 15.0,
+   "horse_id": "2022100490",
+   "horse_name": "モズナナスター",
+   "sex": "牝",
+   "age": 4.0,
+   "weight_carried": 55.0,
+   "jockey_id": "01009",
+   "jockey_name": "柴田大",
+   "trainer_id": "01075",
+   "trainer_name": "矢作",
+   "trainer_region": "西",
+   "body_weight": null,
+   "body_weight_diff": null,
+   "cancelled": false
+  },
+  {
+   "race_id": "202606050411",
+   "row_id": "6",
+   "bracket": 8.0,
+   "number": 16.0,
+   "horse_id": "2020106006",
+   "horse_name": "ドンアミティエ",
+   "sex": "牡",
+   "age": 6.0,
+   "weight_carried": 57.0,
+   "jockey_id": "01160",
+   "jockey_name": "荻野極",
+   "trainer_id": "01128",
+   "trainer_name": "今野",
+   "trainer_region": "西",
+   "body_weight": null,
+   "body_weight_diff": null,
+   "cancelled": false
+  }
+ ],
+ "pedigree": [
+  {
+   "horse_id": "2019101975",
+   "sire": "ミッキーアイル",
+   "dam": "ナムラヒラリー",
+   "bms": "クロフネ"
+  },
+  {
+   "horse_id": "2019101633",
+   "sire": "モーリス",
+   "dam": "ジルコニア",
+   "bms": "タイキシャトル"
+  },
+  {
+   "horse_id": "2022110137",
+   "sire": "Frosted",
+   "dam": "Little Dipper",
+   "bms": "エスケンデレヤ"
+  },
+  {
+   "horse_id": "2022106394",
+   "sire": "ミスターメロディ",
+   "dam": "ウンベラータ",
+   "bms": "アグネスタキオン"
+  },
+  {
+   "horse_id": "2021104461",
+   "sire": "アポロキングダム",
+   "dam": "アンジュデトワール",
+   "bms": "スペシャルウィーク"
+  },
+  {
+   "horse_id": "2021100768",
+   "sire": "ダノンレジェンド",
+   "dam": "ジョーカルーア",
+   "bms": "ジョーカプチーノ"
+  },
+  {
+   "horse_id": "2021100114",
+   "sire": "シゲルカガ",
+   "dam": "シゲルアンドロメダ",
+   "bms": "Birdstone"
+  },
+  {
+   "horse_id": "2022106610",
+   "sire": "フォーウィールドライブ",
+   "dam": "ヤマニンプチガトー",
+   "bms": "ヤマニンセラフィム"
+  },
+  {
+   "horse_id": "2022105495",
+   "sire": "マインドユアビスケッツ",
+   "dam": "プリエンプト",
+   "bms": "ステイゴールド"
+  },
+  {
+   "horse_id": "2023110090",
+   "sire": "Tiz the Law",
+   "dam": "Saucy Symphony",
+   "bms": "First Samurai"
+  },
+  {
+   "horse_id": "2021110164",
+   "sire": "Shalaa",
+   "dam": "Shwaimsa",
+   "bms": "Canford Cliffs"
+  },
+  {
+   "horse_id": "2019102238",
+   "sire": "フリオーソ",
+   "dam": "サイレンスラヴ",
+   "bms": "スペシャルウィーク"
+  },
+  {
+   "horse_id": "2020103876",
+   "sire": "サトノダイヤモンド",
+   "dam": "エリモフェザー",
+   "bms": "シニスターミニスター"
+  },
+  {
+   "horse_id": "2023100496",
+   "sire": "スマートファルコン",
+   "dam": "ピースフルジョイ",
+   "bms": "パイロ"
+  },
+  {
+   "horse_id": "2022100490",
+   "sire": "モズアスコット",
+   "dam": "グランプリエンゼル",
+   "bms": "アグネスデジタル"
+  },
+  {
+   "horse_id": "2020106006",
+   "sire": "アジアエクスプレス",
+   "dam": "クラシックス",
+   "bms": "キングヘイロー"
+  }
+ ],
+ "odds_time": "2026-12-11 20:45:56",
+ "odds_action": "init",
+ "odds_status": "yoso",
+ "odds": {
+  "単勝": {
+   "3": [
+    2.6,
+    2.6
+   ],
+   "10": [
+    3.9,
+    3.9
+   ],
+   "14": [
+    5.1,
+    5.1
+   ],
+   "11": [
+    10.5,
+    10.5
+   ],
+   "8": [
+    11.7,
+    11.7
+   ],
+   "5": [
+    18.4,
+    18.4
+   ],
+   "9": [
+    20.1,
+    20.1
+   ],
+   "7": [
+    26.1,
+    26.1
+   ],
+   "12": [
+    27.7,
+    27.7
+   ],
+   "2": [
+    30.9,
+    30.9
+   ],
+   "6": [
+    35.2,
+    35.2
+   ],
+   "16": [
+    35.7,
+    35.7
+   ],
+   "4": [
+    36.8,
+    36.8
+   ],
+   "1": [
+    47.5,
+    47.5
+   ],
+   "13": [
+    84.8,
+    84.8
+   ],
+   "15": [
+    105.3,
+    105.3
+   ]
+  }
+ },
+ "fetched_at": "2026-12-11T20:52:43+09:00",
+ "day_races": [],
+ "horse_runs": [
+  {
+   "horse_id": "2021110164",
+   "date": "2025-11-01",
+   "venue": "デルマー",
+   "n_runners": 16.0,
+   "finish": 6.0,
+   "popularity": 11.0
+  }
+ ]
+}
