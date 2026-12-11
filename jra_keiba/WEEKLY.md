@@ -3,6 +3,18 @@
 netkeiba の取得はすべて GitHub Actions 経由です（トリガーファイルを push すると動きます）。
 取得間隔は縮めないこと。HTTP 400 が出たら取得を止めて報告します。
 
+## 2026-12-09 から: db.netkeiba.com が取得を拒否している
+
+GitHub Actions からの `db.netkeiba.com`（結果・血統・各馬の成績ページ）へのリクエストに HTTP 403 が返る
+（12/9 に 2 回、12/11 に 1 回確認）。`race.netkeiba.com`（出馬表・オッズ・当日の結果ページ）は応答する。
+
+- 拒否を回避する変更（アクセス元・識別情報の変更、間隔の短縮）はしない。
+- `predict_trigger.json` の `"horse_pages": false` を消さないこと（各馬の成績ページを読まない。
+  地方・海外の出走は週次収集の分 `data/raw/horse_runs.csv.gz` を使う）。
+- 週明けの `scrape_plan.json`（results / odds / horses）は、週に 1 回だけ試す。最初のリクエストで
+  403 なら即停止するので、それ以上は再実行しない。
+- 結果が入らない間は、モデルの特徴量に直近のレースが反映されない。直前予想・答え合わせ・オッズ記録は続けられる。
+
 ## 金曜の夜：準備
 
 1. `git pull --rebase`。`python3 -c "import lightgbm"` が失敗したら `pip install -q -r jra_keiba/requirements.txt`。
