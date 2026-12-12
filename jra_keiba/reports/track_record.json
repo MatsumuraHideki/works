@@ -277,5 +277,29 @@
   ],
   "source": "当日の結果ページ",
   "model_top": "7 リリージョワ"
+ },
+ {
+  "date": "2026-12-12",
+  "race_id": "202607040311",
+  "race": "中日新聞杯",
+  "grade": "G3",
+  "odds_time": "2026-12-12 15:28:51",
+  "tickets": 19,
+  "stake": 5000,
+  "settled": true,
+  "a_tickets": 0,
+  "a_stake": 0,
+  "a_return": 0,
+  "a_picks": [],
+  "drift": [],
+  "return": 0,
+  "hits": [],
+  "top3": [
+   "12 ライヒスアドラー",
+   "10 キングズパレス",
+   "1 レディーヴァリュー"
+  ],
+  "source": "当日の結果ページ",
+  "model_top": "7 サクラファレル"
  }
 ]
