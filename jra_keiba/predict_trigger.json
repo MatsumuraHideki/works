@@ -2,8 +2,8 @@
  "note": "Pushing a change to this file runs the jra-predict workflow on this branch. cards_only=true stops after saving the cards and odds; results='id,id' saves only the results, payouts and final win odds of those races (for checking predictions). horse_pages=false skips the runners' result pages on db.netkeiba.com (that host refuses GitHub Actions since 2026-12-09); runs outside JRA then come from the weekly collection.",
  "grades": "G1,G2,G3",
  "dates": "20261212",
- "requested_at": "2026-12-12T06:28:51Z",
+ "requested_at": "2026-12-12T07:11:05Z",
  "cards_only": true,
- "results": "",
+ "results": "202607040311",
  "horse_pages": false
 }
