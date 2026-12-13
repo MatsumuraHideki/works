@@ -1,0 +1,23 @@
+{
+ "race_id": "202609050411",
+ "payouts": [
+  {
+   "bet_type": "単勝",
+   "combo": [
+    1
+   ],
+   "payout": 270.0
+  }
+ ],
+ "order": [
+  {
+   "finish": "1",
+   "number": 1.0,
+   "horse_name": "ジーティーマイカ",
+   "passing": null,
+   "last3f": null
+  }
+ ],
+ "surface": "芝",
+ "distance": 1600
+}
