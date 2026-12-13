@@ -46,12 +46,17 @@ def fetch_card(f: Fetcher, race_id: str, listed: dict | None = None) -> dict | N
     # the current board; before sales (predicted odds) and after the race only "init" has
     # data. The action is chosen once, on the 単勝 table, and used for every bet type so one
     # card never mixes a live table with a stale one.
+    # The odds are read on a session of their own: on a session that has already read another
+    # race's odds, "update" answers nothing and the card silently got the stale "init" board
+    # (阪神JF 2026-12-13, second card of the run: odds 50 minutes old).
+    f = Fetcher(min_interval=f.min_interval, timeout=f.timeout, retries=f.retries)
     action = "update"
     for t in ODDS_TYPES:
         text = fetch_text(f, nk.url_odds(race_id, t).replace("action=init", f"action={action}"),
                           referer=nk.url_shutuba(race_id))
         if t == 1 and not nk.parse_odds(text, 1)["odds"]:
             action = "init"
+            print(f"card {race_id}: no live odds table (action=update), using the init board", flush=True)
             text = fetch_text(f, nk.url_odds(race_id, t), referer=nk.url_shutuba(race_id))
         for tt in ((1, 2) if t == 1 else (t,)):
             o = nk.parse_odds(text, tt)

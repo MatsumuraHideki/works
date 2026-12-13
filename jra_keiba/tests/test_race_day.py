@@ -152,3 +152,44 @@ def test_refused_horse_pages_are_not_asked_again_and_the_card_survives(tmp_path,
     asked.clear()
     monkeypatch.setitem(cards.HORSE_PAGES, "refused", False)
     assert cards.horse_runs(None, card) == out and not asked   # --no-horse-pages asks nothing
+
+
+def test_each_card_reads_its_odds_on_a_session_of_its_own(monkeypatch):
+    """A session that has read one race's odds gets no live table for the next race."""
+    from keiba import cards
+
+    class FakeFetcher:
+        def __init__(self, min_interval=0.0, timeout=30.0, retries=1):
+            self.min_interval, self.timeout, self.retries = min_interval, timeout, retries
+            self.odds_races = set()
+
+    def fake_fetch(f, url, referer=None):
+        if "odds" not in url:
+            return "page"
+        rid = url.split("race_id=")[1][:12]
+        f.odds_races.add(rid)
+        live = "action=update" in url and len(f.odds_races) == 1   # only the session's first race
+        return f"{rid}:{'live' if live else 'stale' if 'action=init' in url else 'empty'}"
+
+    def fake_odds(text, t):
+        kind = text.split(":")[1]
+        return {"status": "middle", "time": kind, "odds": {} if kind == "empty" else {(1,): [2.0, 2.0]}}
+
+    monkeypatch.setattr(cards, "Fetcher", FakeFetcher)
+    monkeypatch.setattr(cards, "fetch_text", fake_fetch)
+    monkeypatch.setattr(cards.nk, "parse_shutuba", lambda text, rid: {"race": {}, "runners": [{"horse_id": "h"}]})
+    monkeypatch.setattr(cards.nk, "parse_shutuba_past_pedigree", lambda text: [])
+    monkeypatch.setattr(cards.nk, "parse_odds", fake_odds)
+    monkeypatch.setattr(cards.nk, "url_odds",
+                        lambda rid, t: f"https://x/odds?race_id={rid}&type={t}&action=init")
+    shared = FakeFetcher()
+    got = [cards.fetch_card(shared, rid) for rid in ("202601010101", "202601010102")]
+    assert [c["odds_action"] for c in got] == ["update", "update"]
+    assert [c["odds_time"] for c in got] == ["live", "live"]
+
+
+def test_report_warns_when_the_odds_board_is_old():
+    from keiba import predict
+    card = {"odds_time": "2026-12-13 14:35:27", "fetched_at": "2026-12-13T15:24:57+09:00"}
+    assert 49 < predict.odds_age_minutes(card) < 50
+    assert predict.odds_age_minutes({"fetched_at": "2026-12-13T15:24:57+09:00"}) is None

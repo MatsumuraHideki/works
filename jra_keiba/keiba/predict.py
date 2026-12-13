@@ -259,6 +259,19 @@ def jockey_table(rows: pd.DataFrame) -> list[str]:
     return out
 
 
+STALE_ODDS_MIN = 10     # an odds board older than this at fetch time gets a warning
+
+
+def odds_age_minutes(card: dict) -> float | None:
+    """Minutes between the odds board's own time stamp and the moment it was fetched."""
+    try:
+        snap = dt.datetime.fromisoformat(str(card["odds_time"])[:19].replace(" ", "T"))
+        got = dt.datetime.fromisoformat(str(card["fetched_at"])[:19])
+    except (KeyError, TypeError, ValueError):
+        return None
+    return (got - snap).total_seconds() / 60
+
+
 def render(res: dict, art: dict, bankroll: int, min_ev: float) -> str:
     c, rows, kind = res["card"], res["rows"], res["kind"]
     r = c["race"]
@@ -269,6 +282,10 @@ def render(res: dict, art: dict, bankroll: int, min_ev: float) -> str:
                  "yoso": "netkeiba の予想オッズ（発売前。実際のオッズではありません）",
                  "none": "オッズ未発表"}[kind]
     out.append(f"- オッズ: {odds_note}")
+    age = odds_age_minutes(c)
+    if kind == "real" and age is not None and age > STALE_ODDS_MIN and (hours_to_post(c) or 0) <= 6:
+        out.append(f"- **注意: このオッズは取得時点より約 {age:.0f} 分古い表です。**最新のオッズ表が返らなかったためで、"
+                   "下の期待値と買い目は今のオッズとずれている可能性があります。買う前に今のオッズを確認してください。")
     if res.get("going_assumed"):
         out.append("- 馬場状態が未発表のため「良」として計算しています。発表後に変わることがあります。")
     else:
