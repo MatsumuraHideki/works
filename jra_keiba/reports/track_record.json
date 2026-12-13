@@ -301,5 +301,53 @@
   ],
   "source": "当日の結果ページ",
   "model_top": "7 サクラファレル"
+ },
+ {
+  "date": "2026-12-13",
+  "race_id": "202606050411",
+  "race": "カペラS",
+  "grade": "G3",
+  "odds_time": "2026-12-13 15:03:52",
+  "tickets": 19,
+  "stake": 5000,
+  "settled": true,
+  "a_tickets": 0,
+  "a_stake": 0,
+  "a_return": 0,
+  "a_picks": [],
+  "drift": [],
+  "return": 0,
+  "hits": [],
+  "top3": [
+   "10 エコロレーヴ",
+   "9 マーゴットゲイン",
+   "16 ドンアミティエ"
+  ],
+  "source": "当日の結果ページ",
+  "model_top": "3 ドラゴンウェルズ"
+ },
+ {
+  "date": "2026-12-13",
+  "race_id": "202609050411",
+  "race": "阪神JF",
+  "grade": "G1",
+  "odds_time": "2026-12-13 14:35:27",
+  "tickets": 17,
+  "stake": 5000,
+  "settled": true,
+  "a_tickets": 0,
+  "a_stake": 0,
+  "a_return": 0,
+  "a_picks": [],
+  "drift": [],
+  "return": 3780,
+  "hits": [
+   "単勝 1（1,400円 → 3,780円）"
+  ],
+  "top3": [
+   "1 ジーティーマイカ"
+  ],
+  "source": "当日の結果ページ",
+  "model_top": "1 ジーティーマイカ"
  }
 ]
