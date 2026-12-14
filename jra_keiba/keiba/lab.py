@@ -700,14 +700,19 @@ def load() -> tuple[pd.DataFrame, dict, bool]:
 
 def main(argv: list[str] | None = None) -> int:
     only = set(argv or sys.argv[1:])
-    o, ctx, heads = load()
-    art, payouts = ctx["art"], ctx["payouts"]
     prev = json.loads((ROOT / "reports" / "experiments.json").read_text()) \
         if only and (ROOT / "reports" / "experiments.json").exists() else {}
     res = dict(prev)
     run = lambda k: not only or k in only
-    tables = pipeline.odds_tables(features.load_odds())
-    pay = strategy.payout_maps(payouts[payouts["race_id"].isin(tables)])
+    if only == {"drift"}:
+        # needs only the stored model and the odds snapshots, not the walk-forward table
+        # (data/work/oos.pkl is not committed and is gone on a fresh machine)
+        art = pipeline.load_artifacts()
+    else:
+        o, ctx, heads = load()
+        art, payouts = ctx["art"], ctx["payouts"]
+        tables = pipeline.odds_tables(features.load_odds())
+        pay = strategy.payout_maps(payouts[payouts["race_id"].isin(tables)])
     if run("win"):
         res["win_staking"] = exp_win_staking(o)
         res["win_slices"] = exp_win_slices(o)
