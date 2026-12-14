@@ -843,27 +843,37 @@ def build_features(raw: Path = RAW, card_races: pd.DataFrame | None = None,
     races, results, _ = load_raw(raw)
     ped = load_pedigree(raw)
     ok, cov = pedigree_usable(results, ped)
+    # The coverage gates protect training (use_* is None: decide from coverage). A model that
+    # was trained with the data asks for it explicitly (True): at prediction time nothing can
+    # leak, and dropping it for every horse because a few recent debutants are unread would
+    # feed that model blanks. Horses without a record are then simply unknown.
     if use_pedigree is False:
         ped = None
-    elif not ok:
+    elif not ok and use_pedigree is None:
         if len(ped):
             log(f"pedigree covers only {cov:.1%} of horses -> not used (partial coverage leaks the future)")
         ped = None
-    elif pedigree_extra is not None and len(pedigree_extra):
-        ped = pd.concat([ped, pedigree_extra], ignore_index=True).drop_duplicates("horse_id")
+    else:
+        if not ok:
+            log(f"pedigree covers {cov:.1%} of horses: used as asked, the rest count as unknown")
+        if pedigree_extra is not None and len(pedigree_extra):
+            ped = pd.concat([ped, pedigree_extra], ignore_index=True).drop_duplicates("horse_id")
     hr = load_horse_runs(raw)
     ok, cov = horse_runs_usable(results, raw)
     if use_horse_runs is False:
         hr = None
-    elif not ok:
+    elif not ok and use_horse_runs is None:
         if len(hr):
             log(f"runs outside JRA are read for only {cov:.1%} of horses -> not used")
         hr = None
-    elif horse_runs_extra is not None and len(horse_runs_extra):
-        hr = pd.concat([hr, horse_runs_extra[[c for c in hr.columns if c in horse_runs_extra.columns]]],
-                       ignore_index=True)
-        hr["date"] = pd.to_datetime(hr["date"]).dt.strftime("%Y-%m-%d")
-        hr = hr.drop_duplicates(["horse_id", "date"], keep="last")
+    else:
+        if not ok:
+            log(f"runs outside JRA are read for {cov:.1%} of horses: used as asked")
+        if horse_runs_extra is not None and len(horse_runs_extra):
+            hr = pd.concat([hr, horse_runs_extra[[c for c in hr.columns if c in horse_runs_extra.columns]]],
+                           ignore_index=True)
+            hr["date"] = pd.to_datetime(hr["date"]).dt.strftime("%Y-%m-%d")
+            hr = hr.drop_duplicates(["horse_id", "date"], keep="last")
     out = add_features(build_frame(races, results, ped, card_races, card_runners), day_races, hr)
     out.attrs["pedigree"] = ped is not None
     out.attrs["horse_runs"] = hr is not None

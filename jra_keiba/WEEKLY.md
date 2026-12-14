@@ -37,8 +37,12 @@ GitHub Actions からの `db.netkeiba.com`（結果・血統・各馬の成績�
    ```json
    [{"cmd": "results", "from": "<今月 YYYY-MM>", "to": "<先月 YYYY-MM>", "max_minutes": 60},
     {"cmd": "odds", "from": "<今月>", "to": "<先月>", "max_minutes": 60, "args": "--op-class --types 1,4,5,7"},
+    {"cmd": "pedigree", "from": "<今月>", "to": "<先月>", "max_minutes": 60},
     {"cmd": "horses", "from": "<今月>", "to": "2010-01", "max_minutes": 180}]
    ```
+
+   `pedigree` は新しくデビューした馬の血統（毎週 200 頭前後）。これを回さないと網羅率が 99.5% を切り、
+   再学習のときに血統が使えなくなる（予想は、学習済みモデルが血統を使っていればある分だけ使う）。
 
    3 つ目は JRA 以外（地方・海外）の出走の読み直しで、前回読んだあとに JRA で走った馬だけが対象
    （週に 1,000〜1,500 頭、1〜1.5 時間）。週明けの月曜〜木曜に回すのがよい。

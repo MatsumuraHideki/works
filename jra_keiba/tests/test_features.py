@@ -187,3 +187,19 @@ def test_outside_runs_are_read_only_before_the_race():
         assert row["days_since_any"] <= gap
     none = features.add_features(frame.copy(), None, None)
     assert none["x_n"].isna().all()
+
+
+def test_a_model_trained_with_pedigree_keeps_it_when_coverage_dips(tmp_path):
+    """New debutants lower pedigree coverage every week. Training must then leave pedigree
+    out (None), but a model that was trained with it (True) must still be fed it."""
+    races, results, ped = _toy()
+    for kind, df in (("races", races), ("results", results)):
+        (tmp_path / kind).mkdir()
+        df.to_csv(tmp_path / kind / "202401.csv.gz", index=False)
+    ped.iloc[: len(ped) // 2].to_csv(tmp_path / "pedigree.csv.gz", index=False)
+    quiet = lambda *a: None
+    auto = features.build_features(raw=tmp_path, log=quiet, use_horse_runs=False)
+    asked = features.build_features(raw=tmp_path, log=quiet, use_pedigree=True, use_horse_runs=False)
+    assert auto.attrs["pedigree"] is False
+    assert asked.attrs["pedigree"] is True
+    assert 0.3 < asked["sire"].notna().mean() < 0.7
