@@ -185,7 +185,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"result {rid}: {len(res['payouts'])} payouts, winner {res['order'][0] if res['order'] else '?'}")
         return 0
     try:
-        dates = [d for d in args.dates.split(",") if d] or upcoming_dates(f)
+        dates = [d.strip().replace("-", "") for d in args.dates.split(",") if d.strip()] or upcoming_dates(f)   # 2026-12-19 is read as 20261219
         grades = None if args.grades == "all" else set(args.grades.split(","))
         CARDS.mkdir(parents=True, exist_ok=True)
         n = 0
