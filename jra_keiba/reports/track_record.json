@@ -392,9 +392,42 @@
   "race_id": "202609050611",
   "race": "朝日杯FS",
   "grade": "G1",
-  "odds_time": "2026-12-18 20:48:03",
-  "tickets": 19,
+  "odds_time": "2026-12-20 15:24:08",
+  "tickets": 18,
   "stake": 5000,
-  "settled": false
+  "settled": true,
+  "a_tickets": 1,
+  "a_stake": 400,
+  "a_return": 0,
+  "a_picks": [
+   "9番 400円"
+  ],
+  "drift": [
+   {
+    "number": 8,
+    "horse": "イッペイ",
+    "odds": 19.4,
+    "final": 21.6,
+    "ev": 1.087,
+    "ev_final": 1.21
+   },
+   {
+    "number": 9,
+    "horse": "カレンハウ",
+    "odds": 27.7,
+    "final": 11.2,
+    "ev": 1.118,
+    "ev_final": 0.452
+   }
+  ],
+  "return": 0,
+  "hits": [],
+  "top3": [
+   "13 シェフザーデ",
+   "18 ディープリメンバー",
+   "9 カレンハウ"
+  ],
+  "source": "当日の結果ページ",
+  "model_top": "11 ブラッドバローズ"
  }
 ]
