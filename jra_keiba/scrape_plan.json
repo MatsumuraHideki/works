@@ -15,11 +15,17 @@
    "args": "--op-class --types 1,4,5,7"
   },
   {
+   "cmd": "pedigree",
+   "from": "2026-12",
+   "to": "2026-11",
+   "max_minutes": 60
+  },
+  {
    "cmd": "horses",
    "from": "2026-12",
    "to": "2010-01",
    "max_minutes": 180
   }
  ],
- "requested_at": "2026-12-14T08:30:44Z"
+ "requested_at": "2026-12-21T08:30:43Z"
 }
