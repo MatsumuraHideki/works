@@ -516,6 +516,70 @@ def exp_ev_replay(art: dict) -> list[dict]:
     return out
 
 
+def exp_late_move(art: dict) -> dict:
+    """Can the move of the 単勝 odds between 15 minutes before post and the close be foreseen?
+
+    A straight line fitted on the other race days (leave one day out) predicts log(final / odds
+    at 15 min) from: how the odds moved from 30 to 15 minutes, how cheap the model thinks the
+    horse is, and how long the odds are. The model is then run again on the foreseen odds."""
+    snap = load_snapshots()
+    if not len(snap):
+        return {}
+    w = snap.pivot_table(index=["race_id", "number"], columns=snap["lead"].round().astype(int), values="odds")
+    if not {15, 30} <= set(w.columns):
+        return {}
+    w = w[[15, 30]].rename(columns={15: "o15", 30: "o30"}).dropna().reset_index()
+    fin = snap.groupby(["race_id", "number"])[["final", "win"]].first().reset_index()
+    df = features.build_features(use_pedigree=bool(art.get("pedigree")), use_horse_runs=bool(art.get("horse_runs")),
+                                 log=lambda *a: None)
+    df = df[df["date"] > pd.Timestamp(art["trained_through"])]
+    d = df.drop(columns=["win"], errors="ignore").merge(w, on=["race_id", "number"]).merge(fin, on=["race_id", "number"])
+    full = d.groupby("race_id")["o15"].transform("size") == d["race_id"].map(df.groupby("race_id").size())
+    d = d[full].reset_index(drop=True)
+    days = d["date"].dt.date
+    if days.nunique() < 3:
+        return {}
+    boosters, feats = pipeline.boosters(art), art["feats"]
+    for f_ in feats:
+        if f_ not in d.columns:
+            d[f_] = np.nan
+
+    def probs(col: str) -> np.ndarray:
+        r = model.add_market_features(d, col)
+        s_ = model.predict_stage1(boosters, r, feats)
+        r["s_win"], r["s_top3"], r["s_res"] = s_["s_win"], s_["s_top3"], s_["s_res"]
+        return np.asarray(model.Stage2(pipeline.FULL_COLS, np.asarray(art["s2_full"])).predict(r))
+
+    d["p15"] = probs("o15")
+    y = np.log(d["final"] / d["o15"]).values
+    x = np.column_stack([np.ones(len(d)), np.log(d["o15"] / d["o30"]), np.log(d["p15"] * d["o15"]), np.log(d["o15"])])
+    pred = np.zeros(len(d))
+    for day in days.unique():
+        te = (days == day).values
+        pred[te] = x[te] @ np.linalg.lstsq(x[~te], y[~te], rcond=None)[0]
+    q = 1 / (d["o15"] * np.exp(pred))           # keep the board's total as it stood at 15 minutes
+    d["ohat"] = 1 / (q * (1 / d["o15"]).groupby(d["race_id"]).transform("sum") / q.groupby(d["race_id"]).transform("sum"))
+    d["phat"], d["pclose"] = probs("ohat"), probs("final")
+    won = d[d["win"] == 1]
+    ll = lambda v: float(-np.log(np.clip(v, 1e-6, None)).mean())
+    rm = lambda a, b, m: float(np.sqrt((np.log(a[m] / b[m]) ** 2).mean()))
+    short = (d["o15"] < 10).values
+    ev_close = d["pclose"] * d["final"]
+    rules = []
+    for name, m in (("15 分前のオッズで期待値 1.00 以上", (d["p15"] * d["o15"] >= 1) & (d["p15"] >= 0.01)),
+                    ("先読みしたオッズで期待値 1.00 以上", (d["phat"] * d["ohat"] >= 1) & (d["phat"] >= 0.01)),
+                    ("確定オッズで期待値 1.00 以上（答え）", (ev_close >= 1) & (d["pclose"] >= 0.01))):
+        s_ = d[m]
+        rules.append({"rule": name, "bets": len(s_), "still": int((ev_close[m] >= 1).sum()),
+                      "ev_close": float(ev_close[m].mean()) if len(s_) else np.nan,
+                      "roi": float((s_["win"] * s_["final"]).mean()) if len(s_) else np.nan})
+    return {"races": int(d["race_id"].nunique()), "days": int(days.nunique()),
+            "coef": [float(v) for v in np.linalg.lstsq(x, y, rcond=None)[0]],
+            "rmse_now": rm(d["final"], d["o15"], slice(None)), "rmse_hat": rm(d["final"], d["ohat"], slice(None)),
+            "rmse_now_short": rm(d["final"], d["o15"], short), "rmse_hat_short": rm(d["final"], d["ohat"], short),
+            "ll_now": ll(won["p15"]), "ll_hat": ll(won["phat"]), "ll_close": ll(won["pclose"]), "rules": rules}
+
+
 # ------------------------------------------------------------------ report
 
 def _pc(v) -> str:
@@ -677,6 +741,20 @@ def write_report(res: dict) -> str:
                     "| 発走の何分前 | その時点のオッズだけ | その時点のオッズ＋モデル | 確定オッズだけ | 確定オッズ＋モデル |", "|---|---|---|---|---|"]
             for r in sorted((r for r in rp if r["thr"] == 1.00), key=lambda r: -r["lead"]):
                 out.append(f"| {r['lead']:g} 分前 | {r['ll_mkt_then']:.3f} | {r['ll_then']:.3f} | {r['ll_mkt_close']:.3f} | {r['ll_close']:.3f} |")
+    lm = res.get("late_move") or {}
+    if lm:
+        c = lm["coef"]
+        out += ["", f"**締切までのオッズの動きを先読みできるか**（発走 15 分前の時点で、確定オッズを予測する。{lm['races']} レース・{lm['days']} 日、"
+                "ほかの日のデータで作った式をその日に当てはめた結果）。使うのは、30 分前から 15 分前までの動き"
+                f"（係数 {c[1]:+.2f}: 動いた向きにさらに動く）、モデルが割安と見ている度合い（{c[2]:+.2f}: 割安な馬ほど売れて下がる）、"
+                f"オッズの高さ（{c[3]:+.2f}: 人気薄ほど最後に上がる）:\n",
+                "| | 15 分前のオッズのまま | 先読みしたオッズ | 確定オッズ |", "|---|---|---|---|",
+                f"| 確定オッズとのずれ（全馬） | {lm['rmse_now']:.2f} | {lm['rmse_hat']:.2f} | 0 |",
+                f"| 確定オッズとのずれ（10 倍未満の馬） | {lm['rmse_now_short']:.2f} | {lm['rmse_hat_short']:.2f} | 0 |",
+                f"| 勝ち馬の当てやすさ（オッズ＋モデル、小さいほど良い） | {lm['ll_now']:.3f} | {lm['ll_hat']:.3f} | {lm['ll_close']:.3f} |",
+                "", "| 単勝の選び方 | 点数 | うち確定オッズでも期待値 1.00 以上 | 確定オッズでの期待値 | 実際の回収率 |", "|---|---|---|---|---|"]
+        for r in lm["rules"]:
+            out.append(f"| {r['rule']} | {r['bets']} | {r['still']} | {r['ev_close']:.2f} | {_pc(r['roi'])} |")
     out.append("")
     text = "\n".join(out)
     (ROOT / "reports" / "experiments.md").write_text(text)
@@ -730,6 +808,7 @@ def main(argv: list[str] | None = None) -> int:
     if run("drift"):
         res["odds_drift"] = exp_odds_drift()
         res["ev_replay"] = exp_ev_replay(art)
+        res["late_move"] = exp_late_move(art)
     res["takeaways"] = takeaways(res)
     write_report(res)
     return 0
