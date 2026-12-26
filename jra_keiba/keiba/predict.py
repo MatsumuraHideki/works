@@ -163,6 +163,46 @@ def mark(values: pd.Series) -> pd.Series:
 WIN_EV = betting.WIN_EV
 
 
+LATE_MOVE = ROOT / "models" / "late_move.json"
+
+
+def odds_before(card: dict, lead: int = 30) -> dict[int, float]:
+    """単勝 odds of this race about `lead` minutes before post, from today's odds watch."""
+    race = card["race"]
+    p = features.RAW / "odds_snapshots" / f"{str(race['date']).replace('-', '')}.csv.gz"
+    if not p.exists():
+        return {}
+    s = pd.read_csv(p, dtype={"race_id": str})
+    col = "lead" if "lead" in s.columns and s["lead"].notna().any() else "minutes_to_post"
+    s = s[(s["race_id"] == str(race["race_id"])) & (s[col].round() == lead) & (s["odds"] > 0)]
+    return {int(n): float(o) for n, o in zip(s["number"], s["odds"])}
+
+
+def foresee_close(card: dict, rows: pd.DataFrame, art: dict, boosters: dict) -> None:
+    """Add odds_hat / p_hat / ev_hat: where the 単勝 odds are likely to close, and what the
+    model says at those odds. Other bettors see much the same things as this model, so a horse
+    it finds cheap is usually bought down before the close (keiba.lab exp_late_move)."""
+    if not LATE_MOVE.exists():
+        return
+    h = hours_to_post(card)
+    if h is None or not (0 <= h <= 1.0):
+        return                                  # the line is fitted 15 minutes before post
+    c = json.loads(LATE_MOVE.read_text())["coef"]
+    before = odds_before(card)
+    o30 = rows["number"].map(lambda n: before.get(int(n)) if pd.notna(n) else None).astype(float)
+    mom = np.log(rows["odds"] / o30).fillna(0.0)            # no earlier board: no momentum
+    move = c[0] + c[1] * mom + c[2] * np.log(rows["p"] * rows["odds"]) + c[3] * np.log(rows["odds"])
+    q = 1.0 / (rows["odds"] * np.exp(move))
+    q *= (1.0 / rows["odds"]).sum() / q.sum()               # same total as the board now
+    rows["odds_hat"] = 1.0 / q
+    r = model.add_market_features(rows.drop(columns=[c_ for c_ in rows.columns if c_.startswith("_mkt")], errors="ignore"), "odds_hat")
+    s = model.predict_stage1(boosters, r, art["feats"])
+    r["s_win"], r["s_top3"], r["s_res"] = s["s_win"], s["s_top3"], s["s_res"]
+    rows["p_hat"] = np.asarray(model.Stage2(pipeline.FULL_COLS, np.asarray(art["s2_full"])).predict(r))
+    rows["ev_hat"] = rows["p_hat"] * rows["odds_hat"]
+    rows["had_o30"] = o30.notna()
+
+
 def predict_race(card: dict, rows: pd.DataFrame, art: dict, boosters: dict, bankroll: int, min_ev: float,
                  budget: int = 0) -> dict:
     feats = art["feats"]
@@ -185,6 +225,11 @@ def predict_race(card: dict, rows: pd.DataFrame, art: dict, boosters: dict, bank
     else:
         rows["p"] = rows["p_fund"]
     rows["ev"] = rows["p"] * rows["odds"]
+    if use_market and kind == "real":
+        try:
+            foresee_close(card, rows, art, boosters)
+        except Exception as e:      # an extra view: never lose the prediction over it
+            print(f"closing-odds look-ahead skipped: {e}", flush=True)
     contrib = model.group_contributions(boosters["win"], rows[feats], art["groups"])
     for g in ASPECTS:
         rows[f"a_{g}"] = mark(contrib[g]) if g in contrib else "－"
@@ -336,6 +381,24 @@ def render(res: dict, art: dict, bankroll: int, min_ev: float) -> str:
 
     out += jockey_table(rows)
 
+    if kind == "real" and "ev_hat" in rows.columns:
+        lm = json.loads(LATE_MOVE.read_text())
+        show = rows[((rows["ev"] >= 0.95) | (rows["ev_hat"] >= 0.95)) & (rows["p"] >= 0.01)]
+        out.append("### 締切オッズの先読み（参考）\n")
+        out.append("ほかの人も似たモデルで買うと考え、締切までにオッズがどう動くかを予測して、そのオッズで期待値を計算し直したものです。"
+                   "割安に見える馬ほど締切までに買われてオッズが下がり、人気薄は最後に上がる、という過去の動き"
+                   f"（{lm['races']} レース・{lm['days']} 日分の記録）から作っています。"
+                   + ("" if rows["had_o30"].any() else "30 分前のオッズの記録がないので、直前の勢いは入っていません。")
+                   + "記録がまだ少なく、検証では回収率の上乗せを確認できていないので、買い目 A・B はこの先読みを使わず今のオッズで作っています。\n")
+        if len(show):
+            out += ["| 馬番 | 馬名 | 今のオッズ | 先読みオッズ | 期待値（今） | 期待値（先読み） | 判定 |", "|---|---|---|---|---|---|---|"]
+            for _, x in show.iterrows():
+                verdict = ("先読み後も買い" if x["ev"] >= 1 and x["ev_hat"] >= 1 else "締切までに割れる見込み" if x["ev"] >= 1
+                           else "締切で買いになる見込み" if x["ev_hat"] >= 1 else "—")
+                out.append(f"| {int(x['number'])} | {x['horse_name']} | {x['odds']:.1f} | {x['odds_hat']:.1f} | {x['ev']:.2f} | {x['ev_hat']:.2f} | {verdict} |")
+            out.append("")
+        else:
+            out.append("今のオッズでも先読みしたオッズでも、期待値 0.95 以上の馬はいません。\n")
     if kind == "real":
         # 単勝: the threshold whose backtest is in reports/summary.json
         thr = WIN_EV

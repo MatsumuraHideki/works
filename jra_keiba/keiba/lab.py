@@ -809,6 +809,10 @@ def main(argv: list[str] | None = None) -> int:
         res["odds_drift"] = exp_odds_drift()
         res["ev_replay"] = exp_ev_replay(art)
         res["late_move"] = exp_late_move(art)
+        if res["late_move"]:      # the line keiba.predict uses to foresee the closing odds
+            lm = res["late_move"]
+            (ROOT / "models" / "late_move.json").write_text(json.dumps(
+                {"coef": lm["coef"], "races": lm["races"], "days": lm["days"], "lead": 15}, indent=1) + "\n")
     res["takeaways"] = takeaways(res)
     write_report(res)
     return 0
