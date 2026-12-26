@@ -1,0 +1,433 @@
+[
+ {
+  "date": "2026-11-14",
+  "race_id": "202605050311",
+  "race": "武蔵野S",
+  "grade": "G3",
+  "odds_time": "2026-11-14 14:25:22",
+  "tickets": 50,
+  "stake": 5000,
+  "settled": true,
+  "a_tickets": 0,
+  "a_stake": 0,
+  "a_return": 0,
+  "a_picks": [],
+  "drift": [
+   {
+    "number": 12,
+    "horse": "ロックターミガン",
+    "odds": 19.3,
+    "final": 14.4,
+    "ev": 1.065,
+    "ev_final": 0.795
+   }
+  ],
+  "return": 0,
+  "hits": [],
+  "top3": [
+   "15 ルヴァレドクール",
+   "1 ダノンフィーゴ",
+   "13 ライノ"
+  ],
+  "source": "当日の結果ページ",
+  "model_top": "6 ドンインザムード"
+ },
+ {
+  "date": "2026-11-14",
+  "race_id": "202608050311",
+  "race": "デイリー杯2歳S",
+  "grade": "G2",
+  "odds_time": "2026-11-14 14:40:42",
+  "tickets": 50,
+  "stake": 5000,
+  "settled": true,
+  "a_tickets": 0,
+  "a_stake": 0,
+  "a_return": 0,
+  "a_picks": [],
+  "drift": [
+   {
+    "number": 3,
+    "horse": "レオンティウス",
+    "odds": 20.4,
+    "final": 20.6,
+    "ev": 1.122,
+    "ev_final": 1.133
+   },
+   {
+    "number": 7,
+    "horse": "リュウトウコヤク",
+    "odds": 42.4,
+    "final": 51.7,
+    "ev": 1.037,
+    "ev_final": 1.267
+   }
+  ],
+  "return": 0,
+  "hits": [],
+  "top3": [
+   "5 ブラッドバローズ",
+   "11 シェフザーデ",
+   "7 リュウトウコヤク"
+  ],
+  "source": "当日の結果ページ",
+  "model_top": "8 キューティボンド"
+ },
+ {
+  "date": "2026-11-15",
+  "race_id": "202608050411",
+  "race": "エリザベス女王杯",
+  "grade": "G1",
+  "odds_time": "2026-11-15 15:23:12",
+  "tickets": 50,
+  "stake": 5000,
+  "settled": true,
+  "a_tickets": 0,
+  "a_stake": 0,
+  "a_return": 0,
+  "a_picks": [],
+  "drift": [
+   {
+    "number": 6,
+    "horse": "ヴーレヴー",
+    "odds": 12.7,
+    "final": 9.5,
+    "ev": 1.004,
+    "ev_final": 0.751
+   },
+   {
+    "number": 14,
+    "horse": "チェルヴィニア",
+    "odds": 42.2,
+    "final": 50.8,
+    "ev": 1.015,
+    "ev_final": 1.224
+   }
+  ],
+  "return": 0,
+  "hits": [],
+  "top3": [
+   "15 ラフターラインズ",
+   "7 カムニャック",
+   "16 アクアヴァーナル"
+  ],
+  "source": "当日の結果ページ",
+  "model_top": "7 カムニャック"
+ },
+ {
+  "date": "2026-11-21",
+  "race_id": "202603030511",
+  "race": "福島記念",
+  "grade": "G3",
+  "odds_time": "2026-11-21 15:04:15",
+  "tickets": 16,
+  "stake": 5000,
+  "settled": true,
+  "a_tickets": 0,
+  "a_stake": 0,
+  "a_return": 0,
+  "a_picks": [],
+  "drift": [
+   {
+    "number": 14,
+    "horse": "サヴォーナ",
+    "odds": 15.0,
+    "final": 13.1,
+    "ev": 1.006,
+    "ev_final": 0.878
+   },
+   {
+    "number": 7,
+    "horse": "シリウスコルト",
+    "odds": 25.8,
+    "final": 24.6,
+    "ev": 1.022,
+    "ev_final": 0.974
+   }
+  ],
+  "return": 0,
+  "hits": [],
+  "top3": [
+   "13 マリアイリダータ",
+   "3 ゼンダンハヤブサ",
+   "1 カラマティアノス"
+  ],
+  "source": "当日の結果ページ",
+  "model_top": "13 マリアイリダータ"
+ },
+ {
+  "date": "2026-11-22",
+  "race_id": "202608050611",
+  "race": "マイルCS",
+  "grade": "G1",
+  "odds_time": "2026-11-22 15:24:06",
+  "tickets": 13,
+  "stake": 5000,
+  "settled": true,
+  "a_tickets": 0,
+  "a_stake": 0,
+  "a_return": 0,
+  "a_picks": [],
+  "drift": [],
+  "return": 0,
+  "hits": [],
+  "top3": [
+   "1 エルデナリ",
+   "2 エンブロイダリー",
+   "14 スターアニス"
+  ],
+  "source": "当日の結果ページ",
+  "model_top": "14 スターアニス"
+ },
+ {
+  "date": "2026-11-23",
+  "race_id": "202605050611",
+  "race": "東スポ杯2歳S",
+  "grade": "G2",
+  "odds_time": "2026-11-23 15:14:07",
+  "tickets": 17,
+  "stake": 5000,
+  "settled": true,
+  "a_tickets": 0,
+  "a_stake": 0,
+  "a_return": 0,
+  "a_picks": [],
+  "drift": [],
+  "return": 20010,
+  "hits": [
+   "馬連 10-12（600円 → 15,540円）",
+   "三連複 8-10-12（100円 → 4,470円）"
+  ],
+  "top3": [
+   "12 オンユアマークス",
+   "10 ショウナンガレオン",
+   "8 コラリオン"
+  ],
+  "source": "当日の結果ページ",
+  "model_top": "10 ショウナンガレオン"
+ },
+ {
+  "date": "2026-11-28",
+  "race_id": "202608050711",
+  "race": "京都2歳S",
+  "grade": "G3",
+  "odds_time": "2026-11-28 15:24:27",
+  "tickets": 14,
+  "stake": 5000,
+  "settled": true,
+  "a_tickets": 0,
+  "a_stake": 0,
+  "a_return": 0,
+  "a_picks": [],
+  "drift": [],
+  "return": 0,
+  "hits": [],
+  "top3": [
+   "6 ゴールデンプロミス",
+   "8 ノヴァヴェローチェ",
+   "3 ショウナンバトレニ"
+  ],
+  "source": "当日の結果ページ",
+  "model_top": "10 ドラゴンバルド"
+ },
+ {
+  "date": "2026-11-29",
+  "race_id": "202605050812",
+  "race": "ジャパンC",
+  "grade": "G1",
+  "odds_time": "2026-11-29 15:24:12",
+  "tickets": 17,
+  "stake": 5000,
+  "settled": true,
+  "a_tickets": 0,
+  "a_stake": 0,
+  "a_return": 0,
+  "a_picks": [],
+  "drift": [],
+  "return": 0,
+  "hits": [],
+  "top3": [
+   "8 オンブズマン",
+   "9 カランダガン",
+   "16 ダノンデサイル"
+  ],
+  "source": "当日の結果ページ",
+  "model_top": "8 オンブズマン"
+ },
+ {
+  "date": "2026-11-29",
+  "race_id": "202608050812",
+  "race": "京阪杯",
+  "grade": "G3",
+  "odds_time": "2026-11-29 15:59:12",
+  "tickets": 14,
+  "stake": 5000,
+  "settled": true,
+  "a_tickets": 0,
+  "a_stake": 0,
+  "a_return": 0,
+  "a_picks": [],
+  "drift": [],
+  "return": 0,
+  "hits": [],
+  "top3": [
+   "5 レイピア",
+   "3 ヤブサメ",
+   "7 リリージョワ"
+  ],
+  "source": "当日の結果ページ",
+  "model_top": "7 リリージョワ"
+ },
+ {
+  "date": "2026-12-12",
+  "race_id": "202607040311",
+  "race": "中日新聞杯",
+  "grade": "G3",
+  "odds_time": "2026-12-12 15:28:51",
+  "tickets": 19,
+  "stake": 5000,
+  "settled": true,
+  "a_tickets": 0,
+  "a_stake": 0,
+  "a_return": 0,
+  "a_picks": [],
+  "drift": [],
+  "return": 0,
+  "hits": [],
+  "top3": [
+   "12 ライヒスアドラー",
+   "10 キングズパレス",
+   "1 レディーヴァリュー"
+  ],
+  "source": "当日の結果ページ",
+  "model_top": "7 サクラファレル"
+ },
+ {
+  "date": "2026-12-13",
+  "race_id": "202606050411",
+  "race": "カペラS",
+  "grade": "G3",
+  "odds_time": "2026-12-13 15:03:52",
+  "tickets": 19,
+  "stake": 5000,
+  "settled": true,
+  "a_tickets": 0,
+  "a_stake": 0,
+  "a_return": 0,
+  "a_picks": [],
+  "drift": [],
+  "return": 0,
+  "hits": [],
+  "top3": [
+   "10 エコロレーヴ",
+   "9 マーゴットゲイン",
+   "16 ドンアミティエ"
+  ],
+  "source": "当日の結果ページ",
+  "model_top": "3 ドラゴンウェルズ"
+ },
+ {
+  "date": "2026-12-13",
+  "race_id": "202609050411",
+  "race": "阪神JF",
+  "grade": "G1",
+  "odds_time": "2026-12-13 14:35:27",
+  "tickets": 17,
+  "stake": 5000,
+  "settled": true,
+  "a_tickets": 0,
+  "a_stake": 0,
+  "a_return": 0,
+  "a_picks": [],
+  "drift": [
+   {
+    "number": 1,
+    "horse": "ジーティーマイカ",
+    "odds": 2.9,
+    "final": 2.7,
+    "ev": 1.037,
+    "ev_final": 0.966
+   }
+  ],
+  "return": 3780,
+  "hits": [
+   "単勝 1（1,400円 → 3,780円）"
+  ],
+  "top3": [
+   "1 ジーティーマイカ",
+   "5 シルバーウィル",
+   "9 プルヴィナル"
+  ],
+  "source": "当日の結果ページ",
+  "model_top": "1 ジーティーマイカ"
+ },
+ {
+  "date": "2026-12-19",
+  "race_id": "202606050511",
+  "race": "ターコイズS",
+  "grade": "G3",
+  "odds_time": "2026-12-19 15:30:13",
+  "tickets": 17,
+  "stake": 5000,
+  "settled": true,
+  "a_tickets": 0,
+  "a_stake": 0,
+  "a_return": 0,
+  "a_picks": [],
+  "drift": [],
+  "return": 46200,
+  "hits": [
+   "三連複 2-12-15（500円 → 46,200円）"
+  ],
+  "top3": [
+   "12 ジョイフルニュース",
+   "15 ワタシマツワ",
+   "2 エリカエクスプレス"
+  ],
+  "source": "当日の結果ページ",
+  "model_top": "12 ジョイフルニュース"
+ },
+ {
+  "date": "2026-12-20",
+  "race_id": "202609050611",
+  "race": "朝日杯FS",
+  "grade": "G1",
+  "odds_time": "2026-12-20 15:24:08",
+  "tickets": 18,
+  "stake": 5000,
+  "settled": true,
+  "a_tickets": 1,
+  "a_stake": 400,
+  "a_return": 0,
+  "a_picks": [
+   "9番 400円"
+  ],
+  "drift": [
+   {
+    "number": 8,
+    "horse": "イッペイ",
+    "odds": 19.4,
+    "final": 21.6,
+    "ev": 1.087,
+    "ev_final": 1.21
+   },
+   {
+    "number": 9,
+    "horse": "カレンハウ",
+    "odds": 27.7,
+    "final": 11.2,
+    "ev": 1.118,
+    "ev_final": 0.452
+   }
+  ],
+  "return": 0,
+  "hits": [],
+  "top3": [
+   "13 シェフザーデ",
+   "18 ディープリメンバー",
+   "9 カレンハウ"
+  ],
+  "source": "当日の結果ページ",
+  "model_top": "11 ブラッドバローズ"
+ }
+]
