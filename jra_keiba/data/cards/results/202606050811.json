@@ -1,0 +1,23 @@
+{
+ "race_id": "202606050811",
+ "payouts": [
+  {
+   "bet_type": "単勝",
+   "combo": [
+    1
+   ],
+   "payout": 400.0
+  }
+ ],
+ "order": [
+  {
+   "finish": "1",
+   "number": 1.0,
+   "horse_name": "クロワデュノール",
+   "passing": null,
+   "last3f": null
+  }
+ ],
+ "surface": "芝",
+ "distance": 2500
+}
