@@ -1,0 +1,233 @@
+{
+ "race_id": "202606050811",
+ "payouts": [
+  {
+   "bet_type": "単勝",
+   "combo": [
+    1
+   ],
+   "payout": 400.0
+  },
+  {
+   "bet_type": "複勝",
+   "combo": [
+    1
+   ],
+   "payout": 170.0
+  },
+  {
+   "bet_type": "複勝",
+   "combo": [
+    15
+   ],
+   "payout": 320.0
+  },
+  {
+   "bet_type": "複勝",
+   "combo": [
+    2
+   ],
+   "payout": 160.0
+  },
+  {
+   "bet_type": "枠連",
+   "combo": [
+    1,
+    8
+   ],
+   "payout": 750.0
+  },
+  {
+   "bet_type": "馬連",
+   "combo": [
+    1,
+    15
+   ],
+   "payout": 3430.0
+  },
+  {
+   "bet_type": "ワイド",
+   "combo": [
+    1,
+    15
+   ],
+   "payout": 1130.0
+  },
+  {
+   "bet_type": "ワイド",
+   "combo": [
+    1,
+    2
+   ],
+   "payout": 380.0
+  },
+  {
+   "bet_type": "ワイド",
+   "combo": [
+    2,
+    15
+   ],
+   "payout": 760.0
+  },
+  {
+   "bet_type": "馬単",
+   "combo": [
+    1,
+    15
+   ],
+   "payout": 4340.0
+  },
+  {
+   "bet_type": "三連複",
+   "combo": [
+    1,
+    2,
+    15
+   ],
+   "payout": 2900.0
+  },
+  {
+   "bet_type": "三連単",
+   "combo": [
+    1,
+    15,
+    2
+   ],
+   "payout": 5150.0
+  }
+ ],
+ "order": [
+  {
+   "finish": "1",
+   "number": 1.0,
+   "horse_name": "クロワデュノール",
+   "passing": "",
+   "last3f": 36.7
+  },
+  {
+   "finish": "2",
+   "number": 15.0,
+   "horse_name": "バステール",
+   "passing": "",
+   "last3f": 36.2
+  },
+  {
+   "finish": "3",
+   "number": 2.0,
+   "horse_name": "ダノンデサイル",
+   "passing": "",
+   "last3f": 36.8
+  },
+  {
+   "finish": "4",
+   "number": 16.0,
+   "horse_name": "ゴリアット",
+   "passing": "",
+   "last3f": 36.8
+  },
+  {
+   "finish": "5",
+   "number": 6.0,
+   "horse_name": "ヴェルテンベルク",
+   "passing": "",
+   "last3f": 37.1
+  },
+  {
+   "finish": "6",
+   "number": 13.0,
+   "horse_name": "ロブチェン",
+   "passing": "",
+   "last3f": 37.3
+  },
+  {
+   "finish": "7",
+   "number": 9.0,
+   "horse_name": "スティンガーグラス",
+   "passing": "",
+   "last3f": 37.3
+  },
+  {
+   "finish": "8",
+   "number": 12.0,
+   "horse_name": "ヘデントール",
+   "passing": "",
+   "last3f": 37.7
+  },
+  {
+   "finish": "9",
+   "number": 4.0,
+   "horse_name": "アドマイヤテラ",
+   "passing": "",
+   "last3f": 37.7
+  },
+  {
+   "finish": "10",
+   "number": 10.0,
+   "horse_name": "マスカレードボール",
+   "passing": "",
+   "last3f": 37.9
+  },
+  {
+   "finish": "11",
+   "number": 11.0,
+   "horse_name": "レガレイラ",
+   "passing": "",
+   "last3f": 38.3
+  },
+  {
+   "finish": "12",
+   "number": 8.0,
+   "horse_name": "メイショウタバル",
+   "passing": "",
+   "last3f": 39.2
+  },
+  {
+   "finish": "13",
+   "number": 5.0,
+   "horse_name": "ファミリータイム",
+   "passing": "",
+   "last3f": 38.3
+  },
+  {
+   "finish": "14",
+   "number": 3.0,
+   "horse_name": "エコロディノス",
+   "passing": "",
+   "last3f": 39.5
+  },
+  {
+   "finish": "15",
+   "number": 14.0,
+   "horse_name": "ジュウリョクピエロ",
+   "passing": "",
+   "last3f": 40.4
+  },
+  {
+   "finish": "16",
+   "number": 7.0,
+   "horse_name": "コスモキュランダ",
+   "passing": "",
+   "last3f": 42.4
+  }
+ ],
+ "surface": "芝",
+ "distance": 2500,
+ "final_win_odds": {
+  "1": 4.0,
+  "2": 5.0,
+  "3": 87.5,
+  "4": 91.0,
+  "5": 46.9,
+  "6": 120.7,
+  "7": 65.5,
+  "8": 10.8,
+  "9": 112.6,
+  "10": 6.5,
+  "11": 5.5,
+  "12": 93.2,
+  "13": 9.7,
+  "14": 24.0,
+  "15": 17.8,
+  "16": 11.4
+ }
+}
