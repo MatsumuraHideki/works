@@ -489,6 +489,20 @@
   "odds_time": "2026-12-27 15:24:27",
   "tickets": 18,
   "stake": 5000,
-  "settled": false
+  "settled": true,
+  "a_tickets": 0,
+  "a_stake": 0,
+  "a_return": 0,
+  "a_picks": [],
+  "drift": [],
+  "return": 0,
+  "hits": [],
+  "top3": [
+   "1 クロワデュノール",
+   "15 バステール",
+   "2 ダノンデサイル"
+  ],
+  "source": "当日の結果ページ",
+  "model_top": "1 クロワデュノール"
  }
 ]
