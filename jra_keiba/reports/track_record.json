@@ -486,9 +486,21 @@
   "race_id": "202606050811",
   "race": "有馬記念",
   "grade": "G1",
-  "odds_time": "2026-12-25 20:48:43",
-  "tickets": 20,
+  "odds_time": "2026-12-27 15:24:27",
+  "tickets": 18,
   "stake": 5000,
-  "settled": false
+  "settled": true,
+  "a_tickets": 0,
+  "a_stake": 0,
+  "a_return": 0,
+  "a_picks": [],
+  "drift": [],
+  "return": 0,
+  "hits": [],
+  "top3": [
+   "1 クロワデュノール"
+  ],
+  "source": "当日の結果ページ",
+  "model_top": "1 クロワデュノール"
  }
 ]
