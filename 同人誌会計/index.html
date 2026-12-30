@@ -86,17 +86,19 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=v=>{const s=String(v??'').normalize('NFKC').replace(/[,\s円冊]/g,'');return /^\d+$/.test(s)?+s:null};
 const yen=n=>(n<0?'−':'')+Math.abs(n).toLocaleString('ja-JP')+'円';
 let S={books:[
-  {id:'new',name:'C109新刊',price:'',stock:'',sample:'',left:''},
-  {id:'yukari',name:'ゆかりさんだーいすき!',price:'',stock:'',sample:'',left:''},
-  {id:'tohoku2',name:'東北家は今日も平和です！2',price:'',stock:'',sample:'',left:''},
-  {id:'tohoku',name:'東北家は今日も平和です！',price:'',stock:'',sample:'',left:''},
-  {id:'sis2',name:'姉妹でもえっちしたい！！2',price:'',stock:'',sample:'',left:''},
-  {id:'sis1',name:'姉妹でもえっちしたい',price:'',stock:'',sample:'',left:''},
-  {id:'old1',name:'既刊A（題名未入力）',price:'',stock:'',sample:'',left:''},
-  {id:'old2',name:'既刊B（題名未入力）',price:'',stock:'',sample:'',left:''},
-  {id:'old3',name:'既刊C（題名未入力）',price:'',stock:'',sample:'',left:''}
+  {id:'new',name:'C109新刊',price:'500',stock:'',sample:'',left:''},
+  {id:'yukari',name:'ゆかりさんだーいすき!',price:'500',stock:'',sample:'',left:''},
+  {id:'tohoku2',name:'東北家は今日も平和です！2',price:'500',stock:'',sample:'',left:''},
+  {id:'tohoku',name:'東北家は今日も平和です！',price:'500',stock:'',sample:'',left:''},
+  {id:'sis2',name:'姉妹でもえっちしたい！！2',price:'500',stock:'',sample:'',left:''},
+  {id:'sis1',name:'姉妹でもえっちしたい',price:'500',stock:'',sample:'',left:''},
+  {id:'old1',name:'既刊A（題名未入力）',price:'500',stock:'',sample:'',left:''},
+  {id:'old2',name:'既刊B（題名未入力）',price:'500',stock:'',sample:'',left:''},
+  {id:'old3',name:'既刊C（題名未入力）',price:'500',stock:'',sample:'',left:''}
 ],log:[],float:'',cash:'',cut:0};
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.books&&d.log)S=d}catch(e){}
+// 価格が空欄のまま保存済みの端末にも、全冊500円を一度だけ反映する
+if(!S.p500){S.books.forEach(b=>{if(!String(b.price).trim())b.price='500'});S.p500=1}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));$('warn').hidden=true}catch(e){$('warn').hidden=false}};
 const book=id=>S.books.find(b=>b.id===id);
 const taps=id=>S.log.filter(l=>l.id===id).length;
@@ -164,7 +166,7 @@ $('next').onclick=()=>{S.cut=Date.now();save();drawNow()};
 document.addEventListener('input',e=>{const d=e.target.dataset,i=e.target.id;
   if(d.b)book(d.b)[d.k]=e.target.value;else if(i==='float'||i==='cash')S[i]=e.target.value;else return;
   save();drawClose()});
-$('add').onclick=()=>{const b={id:'b'+Date.now(),name:'',price:'',stock:'',sample:'',left:''};S.books.push(b);save();drawForms();$('name-'+b.id).focus()};
+$('add').onclick=()=>{const b={id:'b'+Date.now(),name:'',price:'500',stock:'',sample:'',left:''};S.books.push(b);save();drawForms();$('name-'+b.id).focus()};
 $('setList').onclick=e=>{const id=e.target.dataset.del;if(!id)return;S.books=S.books.filter(b=>b.id!==id);save();drawForms()};
 $('reset').onclick=()=>{
   if(!armed){$('reset').textContent='もう一度押すと消えます';$('reset').className='hot';armed=setTimeout(disarm,4000);return}
