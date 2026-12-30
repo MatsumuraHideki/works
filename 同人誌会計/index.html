@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Grave Stone 頒布カウンター</title>
-<meta name="claude:search" content="同人誌即売会のスペースで使う会計・部数カウンター。本の形のボタンを1回タップすると1冊売れた記録になり、合計金額とお釣りが出る。閉会後は残部数を入れると売れた数と現金の過不足を計算する。墓石の形をした大きなボタンが並ぶ。レジ、POS、売上メモ。">
+<meta name="claude:search" content="同人誌即売会のスペースで使う会計・部数カウンター。持ってきた冊数と残った冊数を入れると、本ごとの売れた数、売上、現金の過不足を計算する。墓石の形のボタンをタップして1冊ずつ記録する画面も任意で使える。レジ、POS、売上メモ。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#16191d);--ink:light-dark(#1b1f24,#f1f1ee);--soft:light-dark(#5a616a,#a9b0b8);--line:light-dark(#c9cdd1,#3b424a);--stone:light-dark(#3d454e,#4a545f);--top:#262b31;--hot:light-dark(#c8233c,#ff6b7d)}
@@ -52,17 +52,17 @@ textarea{width:100%;height:150px;font:14px/1.5 monospace;margin-top:10px;backgro
 </head>
 <body>
 <header><div><h1>Grave Stone 頒布カウンター</h1>
-<nav><button id="tab-sell" data-v="sell">頒布</button><button id="tab-close" data-v="close">締め</button><button id="tab-set" data-v="set">本の設定</button></nav></div></header>
+<nav><button id="tab-close" data-v="close">数える</button><button id="tab-set" data-v="set">本の設定</button><button id="tab-sell" data-v="sell">タップ記録（任意）</button></nav></div></header>
 <main>
 <div id="warn" role="alert" hidden>この端末では記録を保存できません。ページを閉じると消えます。</div>
 <section id="v-sell">
   <div id="now" aria-live="polite"><b id="sum"></b><div id="change"></div></div>
   <div id="tiles"></div>
-  <div class="row"><button id="undo">1冊取り消す</button><button id="next">次の人へ</button></div>
+  <div class="row"><button id="undo">1冊取り消す</button></div>
 </section>
 <section id="v-close" hidden>
-  <h2>残った冊数を数えて入力</h2>
-  <p>頒布中に押し忘れても、持込数 − 残部 − 見本で売れた数が出ます。</p>
+  <h2>持ってきた数と残った数だけ入力</h2>
+  <p>頒布中の操作はいりません。帰ってからまとめて入れれば、売れた数が出ます。</p>
   <div id="closeList"></div>
   <fieldset><legend>現金の確認</legend><div class="f">
     <label>最初の釣り銭<input id="float" inputmode="numeric"></label>
@@ -74,9 +74,9 @@ textarea{width:100%;height:150px;font:14px/1.5 monospace;margin-top:10px;backgro
 </section>
 <section id="v-set" hidden>
   <h2>持っていく本</h2>
-  <p>入力するとすぐ保存されます。見本や献本で売らずに減る冊数は「見本」に入れます。</p>
+  <p>題名と価格を変えられます。入力するとすぐ保存されます。</p>
   <div id="setList"></div>
-  <div class="row"><button id="add">本を追加</button><button id="reset">売上と残部を0に戻す</button></div>
+  <div class="row"><button id="add">本を追加</button><button id="reset">売れた記録と残った数を消す</button></div>
 </section>
 </main>
 <script>
@@ -95,7 +95,7 @@ let S={books:[
   {id:'old1',name:'既刊A（題名未入力）',price:'500',stock:'',sample:'',left:''},
   {id:'old2',name:'既刊B（題名未入力）',price:'500',stock:'',sample:'',left:''},
   {id:'old3',name:'既刊C（題名未入力）',price:'500',stock:'',sample:'',left:''}
-],log:[],float:'',cash:'',cut:0};
+],log:[],float:'',cash:''};
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.books&&d.log)S=d}catch(e){}
 // 価格が空欄のまま保存済みの端末にも、全冊500円を一度だけ反映する
 if(!S.p500){S.books.forEach(b=>{if(!String(b.price).trim())b.price='500'});S.p500=1}
@@ -107,7 +107,7 @@ const price=l=>l.p??num(book(l.id)?.price);
 // 直前のタップから30秒以内は同じお客さんとして合計する
 function current(){
   const out=[];let last=Date.now();
-  for(let i=S.log.length-1;i>=0;i--){const l=S.log[i];if(l.t<=S.cut||last-l.t>GAP)break;out.push(l);last=l.t}
+  for(let i=S.log.length-1;i>=0;i--){const l=S.log[i];if(last-l.t>GAP)break;out.push(l);last=l.t}
   return out;
 }
 function drawNow(){
@@ -137,8 +137,8 @@ function drawClose(){
     if(r.sold<0)bad=true;
     if(r.money===null)miss=true;else yenAll+=r.money;
     o.className=r.sold<0?'bad':'';
-    o.textContent=r.sold<0?'残部と見本の合計が持込数を超えています。':r.byCount?`${r.sold}冊売れた（タップ ${r.n}冊${r.sold===r.n?'、一致':`、差 ${r.sold-r.n>0?'+':'−'}${Math.abs(r.sold-r.n)}`}）`
-      :`${r.n}冊（タップ数）。${num(b.stock)===null?'持込数を設定すると残部からも計算できます。':'残部を入れると確認できます。'}`}
+    o.textContent=r.sold<0?'残った数と見本の合計が、持ってきた数を超えています。':r.byCount&&!r.n?`${r.sold}冊売れた`:r.byCount?`${r.sold}冊売れた（タップ ${r.n}冊${r.sold===r.n?'、一致':`、差 ${r.sold-r.n>0?'+':'−'}${Math.abs(r.sold-r.n)}`}）`
+      :r.n?`${r.n}冊（タップ数）`:'2つの数を入れると、売れた数が出ます。'}
   $('total').textContent=bad?'冊数を確認してください':`合計 ${all}冊　${miss?'価格未設定の本あり':yen(yenAll)}`;
   const f=num(S.float),c=num(S.cash),o=$('cashOut');o.className='';
   if(f===null||c===null||miss||bad)o.textContent='釣り銭、現金、全部の価格が入ると過不足が出ます。';
@@ -147,8 +147,8 @@ function drawClose(){
 }
 const field=(b,k,t,w)=>`<label${w?' class="w"':''}>${t}<input id="${k}-${esc(b.id)}" data-b="${esc(b.id)}" data-k="${k}" value="${esc(b[k])}"${w?'':' inputmode="numeric"'} autocomplete="off"></label>`;
 function drawForms(){
-  $('closeList').innerHTML=S.books.map(b=>`<fieldset><legend>${esc(b.name||'（無題）')}</legend><div class="f">${field(b,'left','残部')}</div><output id="o-${esc(b.id)}"></output></fieldset>`).join('');
-  $('setList').innerHTML=S.books.map(b=>`<fieldset><div class="f">${field(b,'name','タイトル',1)}${field(b,'price','価格（円）')}${field(b,'stock','持込数')}${field(b,'sample','見本')}</div>${taps(b.id)?'':`<div class="row"><button data-del="${esc(b.id)}">この本を外す</button></div>`}</fieldset>`).join('');
+  $('closeList').innerHTML=S.books.map(b=>`<fieldset><legend>${esc(b.name||'（無題）')}</legend><div class="f">${field(b,'stock','持ってきた数')}${field(b,'left','残った数')}${field(b,'sample','見本・献本')}</div><output id="o-${esc(b.id)}"></output></fieldset>`).join('');
+  $('setList').innerHTML=S.books.map(b=>`<fieldset><div class="f">${field(b,'name','タイトル',1)}${field(b,'price','価格（円）')}</div>${taps(b.id)?'':`<div class="row"><button data-del="${esc(b.id)}">この本を外す</button></div>`}</fieldset>`).join('');
   $('float').value=S.float;$('cash').value=S.cash;
 }
 function show(v){
@@ -156,13 +156,12 @@ function show(v){
   drawForms();drawSell();drawClose();disarm();
 }
 let armed=0;
-function disarm(){clearTimeout(armed);armed=0;$('reset').textContent='売上と残部を0に戻す';$('reset').className=''}
+function disarm(){clearTimeout(armed);armed=0;$('reset').textContent='売れた記録と残った数を消す';$('reset').className=''}
 document.querySelector('nav').onclick=e=>{const v=e.target.dataset.v;if(v)show(v)};
 $('tiles').onclick=e=>{const t=e.target.closest('button');if(!t)return;
   S.log.push({id:t.dataset.id,t:Date.now(),p:num(book(t.dataset.id).price)});save();drawSell();
   try{navigator.vibrate?.(30)}catch(x){}};
 $('undo').onclick=()=>{S.log.pop();save();drawSell()};
-$('next').onclick=()=>{S.cut=Date.now();save();drawNow()};
 document.addEventListener('input',e=>{const d=e.target.dataset,i=e.target.id;
   if(d.b)book(d.b)[d.k]=e.target.value;else if(i==='float'||i==='cash')S[i]=e.target.value;else return;
   save();drawClose()});
@@ -170,13 +169,13 @@ $('add').onclick=()=>{const b={id:'b'+Date.now(),name:'',price:'500',stock:'',sa
 $('setList').onclick=e=>{const id=e.target.dataset.del;if(!id)return;S.books=S.books.filter(b=>b.id!==id);save();drawForms()};
 $('reset').onclick=()=>{
   if(!armed){$('reset').textContent='もう一度押すと消えます';$('reset').className='hot';armed=setTimeout(disarm,4000);return}
-  S.log=[];S.cash='';S.books.forEach(b=>b.left='');save();show('set')};
+  S.log=[];S.cash='';S.books.forEach(b=>b.left='');save();show('close')};
 $('copy').onclick=async()=>{const t=$('text');
   try{await navigator.clipboard.writeText(t.value);$('copy').textContent='コピーしました'}
   catch(e){t.hidden=false;t.focus();t.select();$('copy').textContent='下の文字を長押しでコピー'}
   setTimeout(()=>$('copy').textContent='結果をコピー',2500)};
 setInterval(drawNow,1000);
-save();show('sell');
+save();show('close');
 }
 </script>
 </body>
