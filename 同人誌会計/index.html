@@ -66,6 +66,13 @@ body.sell{display:flex;flex-direction:column;height:100dvh}
   #v-sell #tiles{grid-column:2;grid-row:1/3}#v-sell #tiles button{border-radius:30px 30px 6px 6px;padding-inline:16px}
   #v-sell .row{grid-column:1;grid-row:2}#undo{min-height:64px}
 }
+#change>span{display:flex;justify-content:space-between;align-items:baseline;gap:8px;line-height:1.3;white-space:nowrap}
+#change>span+span{border-top:1px solid var(--line)}
+#change i,#change em{font-style:normal}
+#change em{font-size:22px;font-weight:700;color:var(--hot)}
+#change .cap{font-size:13px}
+#v-sell #now{flex-wrap:nowrap}#v-sell #sum{flex:none;font-size:clamp(32px,9.5vw,44px)}#v-sell #change{flex:1 1 0}
+@media(min-width:640px) and (orientation:landscape){#v-sell #change{flex:none;width:100%;margin-top:10px}#change>span{padding:8px 0;flex-wrap:wrap}#change em{font-size:clamp(28px,3.4vw,40px);line-height:1.1}#change i{font-size:17px}#v-sell #sum{font-size:clamp(40px,5vw,60px)}}
 </style>
 </head>
 <body>
@@ -128,8 +135,10 @@ function drawNow(){
   const c=current(),ps=c.map(price),sum=ps.reduce((a,p)=>a+(p??0),0);
   if(!c.length){$('sum').textContent='0円';$('change').textContent='売れた本をタップ。20秒たつか、ここを押すと0円に戻ります。';return}
   $('sum').textContent=ps.includes(null)?c.length+'冊':yen(sum);
-  $('change').textContent=ps.includes(null)?'価格が未設定の本があります。「本の設定」で入力すると合計とお釣りが出ます。'
-    :c.length+'冊。お釣り '+[1000,2000,5000,10000].filter(x=>x>sum).map(x=>x.toLocaleString()+'→'+(x-sum).toLocaleString()).join('、');
+  if(ps.includes(null)){$('change').textContent='価格が未設定の本があります。「本の設定」で入力してください。';return}
+  // 出されそうな金額だけ: 次の千円単位、五千円、一万円単位
+  const pay=[...new Set([Math.floor(sum/1000)*1000+1000,5000,Math.floor(sum/10000)*10000+10000])].filter(x=>x>sum).sort((a,b)=>a-b);
+  $('change').innerHTML=`<span class="cap"><i>${c.length}冊　預かり</i><i>お釣り</i></span>`+pay.map(x=>`<span><i>${yen(x)}</i><em>${yen(x-sum)}</em></span>`).join('');
 }
 function drawSell(){
   $('tiles').innerHTML=S.books.map(b=>{const n=taps(b.id),p=num(b.price);
