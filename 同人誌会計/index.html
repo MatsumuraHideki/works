@@ -47,7 +47,25 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,t
 #total{font-size:28px;font-weight:700;line-height:1.3}
 #warn{color:var(--hot);font-weight:700}
 textarea{width:100%;height:150px;font:14px/1.5 monospace;margin-top:10px;background:var(--bg);color:var(--ink)}
-@media(min-width:700px){#tiles button{min-height:200px}#tiles span{font-size:17px}#tiles strong{font-size:56px}}
+/* 会計画面は本の数に合わせて縮み、画面の高さに収まる */
+html,body{height:100%}
+body.sell{display:flex;flex-direction:column;height:100dvh}
+.sell main{flex:1;width:100%;min-height:0;padding-block:12px}
+#v-sell{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px}
+#v-sell #now,#v-sell .row{margin:0}
+#v-sell #tiles{grid-auto-rows:minmax(92px,1fr);overflow-y:auto}
+#v-sell #tiles button{min-height:0;height:100%;padding:clamp(8px,2vh,20px) 8px 6px;gap:2px;border-bottom-width:6px;overflow:hidden}
+#v-sell #tiles strong{font-size:clamp(26px,5vh,56px)}
+@media(min-width:700px){#tiles span{font-size:17px}}
+@media(max-width:639px) and (max-height:720px){#v-sell #tiles small{display:none}#v-sell #tiles span{font-size:13px}#v-sell #tiles button{border-radius:28px 28px 6px 6px}#v-sell #now{height:124px}}
+@media(min-width:640px) and (orientation:landscape){
+  .sell header>div,.sell main{max-width:1240px}
+  .sell header{padding-top:4px}.sell header>div{display:flex;align-items:end;gap:20px}.sell h1{align-self:center}
+  #v-sell{grid-template:minmax(0,1fr) auto/minmax(190px,26%) minmax(0,1fr)}
+  #v-sell #now{height:auto;flex-direction:column;flex-wrap:nowrap;align-items:start;justify-content:center}#v-sell #change{flex:none}
+  #v-sell #tiles{grid-column:2;grid-row:1/3}#v-sell #tiles button{border-radius:30px 30px 6px 6px;padding-inline:16px}
+  #v-sell .row{grid-column:1;grid-row:2}#undo{min-height:64px}
+}
 </style>
 </head>
 <body>
@@ -131,6 +149,7 @@ function drawForms(){
   $('setList').innerHTML=S.books.map(b=>`<fieldset><div class="f">${field(b,'name','タイトル',1)}${field(b,'price','価格（円）')}</div>${taps(b.id)?'':`<div class="row"><button data-del="${esc(b.id)}">この本を外す</button></div>`}</fieldset>`).join('');
 }
 function show(v){
+  document.body.className=v==='sell'?'sell':'';
   for(const x of['sell','close','set']){$('v-'+x).hidden=x!==v;$('tab-'+x).setAttribute('aria-pressed',x===v)}
   drawForms();drawSell();drawClose();disarm();
 }
