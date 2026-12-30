@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Grave Stone 頒布カウンター</title>
+<meta name="claude:search" content="同人誌即売会のスペースで使う会計アプリ。売れた本をタップすると合計金額とお釣りが出て、本ごとの売れた冊数と売上が自動でたまる。墓石の形をした大きなボタンが並ぶ。レジ、POS、売上カウンター。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16191d);--ink:light-dark(#1b1f24,#f1f1ee);--soft:light-dark(#5a616a,#a9b0b8);--line:light-dark(#c9cdd1,#3b424a);--stone:light-dark(#3d454e,#4a545f);--top:#262b31;--hot:light-dark(#c8233c,#ff6b7d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;overflow-x:clip;touch-action:manipulation}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--line);background:none;padding:8px 14px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+header{background:var(--top);color:#fff;padding:12px 16px 0}
+header>div,main{max-width:900px;margin:auto}
+h1{font-size:18px;margin:0;line-height:1.3}
+nav{display:flex;gap:4px;margin-top:6px}
+nav button{border:0;border-radius:8px 8px 0 0;color:#d3d8dd}
+nav button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:700}
+main{padding:16px}
+h2{font-size:22px;margin:0 0 4px;line-height:1.25}
+p{margin:0 0 14px;color:var(--soft)}
+#now{width:100%;text-align:start;padding:8px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;height:140px;overflow:hidden;align-content:center;margin-bottom:12px}
+#now b{font-size:44px;line-height:1.05;font-variant-numeric:tabular-nums}
+#change{flex:1 1 220px;color:var(--soft);font-variant-numeric:tabular-nums}
+#tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#tiles button{min-height:168px;border:0;border-radius:44px 44px 6px 6px;background:var(--stone);color:#fff;border-bottom:10px solid var(--top);padding:20px 8px 8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;user-select:none;-webkit-user-select:none}
+#tiles button:active{background:var(--hot)}
+#tiles strong{font-size:42px;line-height:1;font-variant-numeric:tabular-nums}
+#tiles span{font-size:14px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+#tiles small{font-size:13px;color:#e3e6e9}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.row button{flex:1 1 130px}
+.hot{background:var(--hot);border-color:var(--hot);color:light-dark(#fff,#16191d);font-weight:700}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:14px 0}
+legend{padding:0;float:left;width:100%;font-weight:700;margin-bottom:6px}
+legend+*{clear:both}
+.f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.f .w{grid-column:1/-1}
+label{font-size:14px;color:var(--soft);display:block}
+input{display:block;width:100%;min-height:44px;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:8px;padding:8px 10px}
+output{display:block;margin-top:8px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:end;padding:10px 0 10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:start;padding-left:0;white-space:normal}th{font-size:14px;color:var(--soft)}
+#total{font-size:28px;font-weight:700;line-height:1.3}
+#warn{color:var(--hot);font-weight:700}
+textarea{width:100%;height:150px;font:14px/1.5 monospace;margin-top:10px;background:var(--bg);color:var(--ink)}
+/* 会計画面は本の数に合わせて縮み、画面の高さに収まる */
+html,body{height:100%}
+body.sell{display:flex;flex-direction:column;height:100dvh}
+.sell main{flex:1;width:100%;min-height:0;padding-block:12px}
+#v-sell{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px}
+#v-sell #now,#v-sell .row{margin:0}
+#v-sell #tiles{grid-auto-rows:minmax(92px,1fr);overflow-y:auto}
+#v-sell #tiles button{min-height:0;height:100%;padding:clamp(8px,2vh,20px) 8px 6px;gap:2px;border-bottom-width:6px;overflow:hidden}
+#v-sell #tiles strong{font-size:clamp(26px,5vh,56px)}
+@media(min-width:700px){#tiles span{font-size:17px}}
+@media(max-width:639px) and (max-height:720px){#v-sell #tiles small{display:none}#v-sell #tiles span{font-size:13px}#v-sell #tiles button{border-radius:28px 28px 6px 6px}#v-sell #now{height:124px}}
+@media(min-width:640px) and (orientation:landscape){
+  .sell header>div,.sell main{max-width:1240px}
+  .sell header{padding-top:4px}.sell header>div{display:flex;align-items:end;gap:20px}.sell h1{align-self:center}
+  #v-sell{grid-template:minmax(0,1fr) auto/minmax(190px,26%) minmax(0,1fr)}
+  #v-sell #now{height:auto;flex-direction:column;flex-wrap:nowrap;align-items:start;justify-content:center}#v-sell #change{flex:none}
+  #v-sell #tiles{grid-column:2;grid-row:1/3}#v-sell #tiles button{border-radius:30px 30px 6px 6px;padding-inline:16px}
+  #v-sell .row{grid-column:1;grid-row:2}#undo{min-height:64px}
+}
+#change>span{display:flex;justify-content:space-between;align-items:baseline;gap:8px;line-height:1.3;white-space:nowrap}
+#change>span+span{border-top:1px solid var(--line)}
+#change i,#change em{font-style:normal}
+#change em{font-size:22px;font-weight:700;color:var(--hot)}
+#change .cap{font-size:13px}
+#v-sell #now{flex-wrap:nowrap}#v-sell #sum{flex:none;font-size:clamp(32px,9.5vw,44px)}#v-sell #change{flex:1 1 0}
+@media(min-width:640px) and (orientation:landscape){#v-sell #change{flex:none;width:100%;margin-top:10px}#change>span{padding:8px 0;flex-wrap:wrap}#change em{font-size:clamp(28px,3.4vw,40px);line-height:1.1}#change i{font-size:17px}#v-sell #sum{font-size:clamp(40px,5vw,60px)}}
+</style>
+</head>
+<body>
+<header><div><h1>Grave Stone 頒布カウンター</h1>
+<nav><button id="tab-sell" data-v="sell">会計</button><button id="tab-close" data-v="close">売上</button><button id="tab-set" data-v="set">本の設定</button></nav></div></header>
+<main>
+<div id="warn" role="alert" hidden>この端末では記録を保存できません。ページを閉じると消えます。</div>
+<section id="v-sell">
+  <button id="now" aria-live="polite"><b id="sum"></b><span id="change"></span></button>
+  <div id="tiles"></div>
+  <div class="row"><button id="undo">1冊取り消す</button></div>
+</section>
+<section id="v-close" hidden>
+  <h2>売れた数</h2>
+  <p>会計でタップした本を自動で数えています。</p>
+  <table><thead><tr><th>タイトル</th><th>冊数</th><th>金額</th></tr></thead><tbody id="closeList"></tbody></table>
+  <output id="total"></output>
+  <div class="row"><button id="copy" class="hot">結果をコピー</button></div>
+  <textarea id="text" readonly aria-label="結果のテキスト" hidden></textarea>
+</section>
+<section id="v-set" hidden>
+  <h2>持っていく本</h2>
+  <p>題名と価格を変えられます。入力するとすぐ保存されます。</p>
+  <div id="setList"></div>
+  <div class="row"><button id="add">本を追加</button><button id="reset">売れた記録を消す</button></div>
+</section>
+</main>
+<script>
+{
+const KEY='gravestone-c109', GAP=20000, $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=v=>{const s=String(v??'').normalize('NFKC').replace(/[,\s円冊]/g,'');return /^\d+$/.test(s)?+s:null};
+const yen=n=>(n<0?'−':'')+Math.abs(n).toLocaleString('ja-JP')+'円';
+let S={books:[
+  {id:'new',name:'C109新刊',price:'500'},
+  {id:'yukari',name:'ゆかりさんだーいすき!',price:'500'},
+  {id:'tohoku2',name:'東北家は今日も平和です！2',price:'500'},
+  {id:'tohoku',name:'東北家は今日も平和です！',price:'500'},
+  {id:'sis2',name:'姉妹でもえっちしたい！！2',price:'500'},
+  {id:'sis1',name:'姉妹でもえっちしたい',price:'500'},
+  {id:'old1',name:'既刊A（題名未入力）',price:'500'},
+  {id:'old2',name:'既刊B（題名未入力）',price:'500'},
+  {id:'old3',name:'既刊C（題名未入力）',price:'500'}
+],log:[]};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.books&&d.log)S=d}catch(e){}
+// 価格が空欄のまま保存済みの端末にも、全冊500円を一度だけ反映する
+if(!S.p500){S.books.forEach(b=>{if(!String(b.price).trim())b.price='500'});S.p500=1}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));$('warn').hidden=true}catch(e){$('warn').hidden=false}};
+const book=id=>S.books.find(b=>b.id===id);
+const taps=id=>S.log.filter(l=>l.id===id).length;
+const price=l=>l.p??num(book(l.id)?.price);
+
+// 直前のタップから20秒以内は同じお客さんとして合計する。合計欄のタップでも区切れる
+function current(){
+  const out=[];let last=Date.now();
+  for(let i=S.log.length-1;i>=0;i--){const l=S.log[i];if(l.t<=(S.cut||0)||last-l.t>GAP)break;out.push(l);last=l.t}
+  return out;
+}
+function drawNow(){
+  const c=current(),ps=c.map(price),sum=ps.reduce((a,p)=>a+(p??0),0);
+  if(!c.length){$('sum').textContent='0円';$('change').textContent='売れた本をタップ。20秒たつか、ここを押すと0円に戻ります。';return}
+  $('sum').textContent=ps.includes(null)?c.length+'冊':yen(sum);
+  if(ps.includes(null)){$('change').textContent='価格が未設定の本があります。「本の設定」で入力してください。';return}
+  // 出されそうな金額だけ: 次の千円単位、五千円、一万円単位
+  const pay=[...new Set([Math.floor(sum/1000)*1000+1000,5000,Math.floor(sum/10000)*10000+10000])].filter(x=>x>sum).sort((a,b)=>a-b);
+  $('change').innerHTML=`<span class="cap"><i>${c.length}冊　預かり</i><i>お釣り</i></span>`+pay.map(x=>`<span><i>${yen(x)}</i><em>${yen(x-sum)}</em></span>`).join('');
+}
+function drawSell(){
+  $('tiles').innerHTML=S.books.map(b=>{const n=taps(b.id),p=num(b.price);
+    return `<button data-id="${esc(b.id)}"><span>${esc(b.name||'（無題）')}</span><strong>${n}</strong><small>${p===null?'価格未設定':yen(p)}</small></button>`}).join('');
+  $('undo').disabled=!S.log.length;drawNow();
+}
+function drawClose(){
+  let yenAll=0,miss=false;
+  const rows=S.books.map(b=>{const ps=S.log.filter(l=>l.id===b.id).map(price),m=ps.includes(null)?null:ps.reduce((a,p)=>a+p,0);
+    if(m===null)miss=true;else yenAll+=m;return[b.name||'（無題）',ps.length,m]});
+  $('closeList').innerHTML=rows.map(([n,c,m])=>`<tr><td>${esc(n)}</td><td>${c}冊</td><td>${m===null?'価格未設定':yen(m)}</td></tr>`).join('');
+  $('total').textContent=`合計 ${S.log.length}冊　${miss?'価格未設定の本あり':yen(yenAll)}`;
+  $('text').value=['タイトル\t冊数\t金額',...rows.map(x=>x.map(v=>v??'').join('\t')),`合計\t${S.log.length}\t${miss?'':yenAll}`].join('\n');
+}
+const field=(b,k,t,w)=>`<label${w?' class="w"':''}>${t}<input id="${k}-${esc(b.id)}" data-b="${esc(b.id)}" data-k="${k}" value="${esc(b[k])}"${w?'':' inputmode="numeric"'} autocomplete="off"></label>`;
+function drawForms(){
+  $('setList').innerHTML=S.books.map(b=>`<fieldset><div class="f">${field(b,'name','タイトル',1)}${field(b,'price','価格（円）')}</div>${taps(b.id)?'':`<div class="row"><button data-del="${esc(b.id)}">この本を外す</button></div>`}</fieldset>`).join('');
+}
+function show(v){
+  document.body.className=v==='sell'?'sell':'';
+  for(const x of['sell','close','set']){$('v-'+x).hidden=x!==v;$('tab-'+x).setAttribute('aria-pressed',x===v)}
+  drawForms();drawSell();drawClose();disarm();
+}
+let armed=0;
+function disarm(){clearTimeout(armed);armed=0;$('reset').textContent='売れた記録を消す';$('reset').className=''}
+document.querySelector('nav').onclick=e=>{const v=e.target.dataset.v;if(v)show(v)};
+$('tiles').onclick=e=>{const t=e.target.closest('button');if(!t)return;
+  S.log.push({id:t.dataset.id,t:Date.now(),p:num(book(t.dataset.id).price)});save();drawSell();
+  try{navigator.vibrate?.(30)}catch(x){}};
+$('undo').onclick=()=>{S.log.pop();save();drawSell()};
+document.addEventListener('input',e=>{const d=e.target.dataset;if(!d.b)return;
+  book(d.b)[d.k]=e.target.value;save();drawClose()});
+$('now').onclick=()=>{S.cut=Date.now();save();drawNow()};
+$('add').onclick=()=>{const b={id:'b'+Date.now(),name:'',price:'500'};S.books.push(b);save();drawForms();$('name-'+b.id).focus()};
+$('setList').onclick=e=>{const id=e.target.dataset.del;if(!id)return;S.books=S.books.filter(b=>b.id!==id);save();drawForms()};
+$('reset').onclick=()=>{
+  if(!armed){$('reset').textContent='もう一度押すと消えます';$('reset').className='hot';armed=setTimeout(disarm,4000);return}
+  S.log=[];save();show('sell')};
+$('copy').onclick=async()=>{const t=$('text');
+  try{await navigator.clipboard.writeText(t.value);$('copy').textContent='コピーしました'}
+  catch(e){t.hidden=false;t.focus();t.select();$('copy').textContent='下の文字を長押しでコピー'}
+  setTimeout(()=>$('copy').textContent='結果をコピー',2500)};
+setInterval(drawNow,1000);
+save();show('sell');
+}
+</script>
+</body>
+</html>
