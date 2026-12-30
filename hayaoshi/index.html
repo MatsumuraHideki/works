@@ -56,7 +56,7 @@ input[type=text]{flex:1;font-size:16px;min-height:44px;border:1.5px solid var(--
 .play{height:100%;display:flex;flex-direction:column;gap:12px;padding:10px max(16px,2.4vw) calc(14px + env(safe-area-inset-bottom,0px))}
 .top{display:flex;align-items:center;gap:8px}
 .top .num{font-size:22px;white-space:nowrap}.top span{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.top button{padding:6px 12px;font-size:14px}
+.top button{padding:6px 12px;font-size:14px;white-space:nowrap;flex:none}
 .qb{flex:1;min-height:0;overflow:auto;padding:clamp(18px,3.4vw,52px);display:flex;flex-direction:column;position:relative}
 .qb>div{margin:auto 0}
 .q{margin:0;font-weight:900;font-size:clamp(20px,min(4vw,5.6vh),54px);line-height:1.95;overflow-wrap:anywhere}
@@ -77,6 +77,15 @@ rt{font-size:.42em;font-weight:500;color:var(--mute)}.noruby rt{display:none}.no
 .team button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.team kbd{font:inherit;font-size:13px;opacity:.6;margin-right:6px}
 .team .num{font-size:24px}.team .win,.team .now{background:var(--hit)}.team .miss{opacity:.45}.team .now:disabled{opacity:1}
 .act{display:flex;gap:10px}.act .go{flex:1;font-size:19px;min-height:58px}.act button{white-space:nowrap;padding-inline:14px}
+/* パネル:広い画面はジャンルが縦の列、スマホは横の行 */
+.panel{flex:1 0 auto;display:grid;gap:8px;grid-auto-flow:column;grid-template-rows:auto repeat(5,minmax(48px,1fr));grid-auto-columns:minmax(0,1fr)}
+.panel h2{margin:0;padding:6px 4px;display:grid;place-content:center;text-align:center;font:900 clamp(14px,1.7vw,24px)/1.3 "Zen Kaku Gothic New",sans-serif;overflow-wrap:anywhere}
+.panel button{padding:0;background:var(--board);color:var(--shu);font:400 clamp(24px,4.4vw,60px)/1 "Dela Gothic One","Yu Gothic",sans-serif;box-shadow:0 5px 0 var(--deep)}
+.panel button:hover{background:var(--hit);color:var(--hitink)}.panel .done{background:transparent;color:#fff;opacity:.4;box-shadow:inset 0 0 0 1.5px #fff}
+.scores{display:flex;gap:8px;overflow-x:auto}.scores span{flex:1 0 auto;display:flex;justify-content:space-between;gap:12px;align-items:baseline;background:var(--deep);border-radius:8px;padding:8px 14px;font-weight:700}.scores .num{font-size:22px}
+.turn{margin:0;font-weight:900;font-size:clamp(16px,2vw,24px)}
+@media(max-width:400px){.top{gap:6px}.top button{padding-inline:8px}.top .num{font-size:18px}}
+@media(max-width:600px){.panel{grid-auto-flow:row;grid-template-rows:none;grid-auto-rows:minmax(48px,1fr);grid-template-columns:minmax(0,2.1fr) repeat(5,minmax(0,1fr));gap:6px}.panel h2{place-content:center start;text-align:left;padding:0}.panel button{font-size:21px}}
 /* スマホ早押し */
 .phone{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;padding-bottom:16px;margin-bottom:14px;border-bottom:1px solid var(--line)}
 .board .phone #qr{padding:0;width:132px;height:132px;overflow:hidden;background:#fff}.phone svg,.bigqr svg{display:block;width:100%;height:auto}
@@ -183,22 +192,24 @@ let QS=[], BY=new Map(), S, tick=0, clock=0, left=0, ac=null;
 
 /* 保存する状態。問題は答えの文字列で覚えるので、並びが変わっても続きから使える */
 const fresh=()=>({v:1,view:'setup',genres:GENRES.map(g=>g[0]),count:20,mode:calm?'all':'type',speed:'mid',ruby:true,even:true,fresh:true,limit:0,minus:false,sound:true,
-  players:[],nid:1,draft:'',used:[],order:[],total:0,i:0,ph:'read',sh:0,buzz:0,out:[],win:{},miss:{},phones:true,run:'',rk:0,names:{}});
+  players:[],nid:1,draft:'',used:[],order:[],total:0,i:0,ph:'read',sh:0,buzz:0,out:[],win:{},miss:{},phones:true,game:'flow',cols:5,panel:false,gs:[],pts:{},done:[],pick:0,run:'',rk:0,names:{}});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){} window.claude?.hot?.snapshot?.(()=>S)};
 const load=d=>{let o=d&&d.v?d:null; if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   S=Object.assign(fresh(),o&&o.v===1?o:{});
   const cur=S.order[S.i]; S.order=S.order.filter(a=>BY.has(a)); S.total=Math.min(S.total,S.order.length);
+  if(S.panel&&S.order.length!==S.gs.length*5){S.view='setup';S.total=0}
   S.i=Math.max(0,S.order.indexOf(cur)); S.genres=S.genres.filter(g=>GENRES.some(x=>x[0]===g));
   if(S.view!=='setup'&&!S.total)S.view='setup'; if(S.ph==='read')S.ph='stop'};
 
 /* ---- スマホ早押し:司会の画面(編集できる人)が進行を 'state' で送り、参加者は自分の presence に名前と「どの回で押したか」を載せる ---- */
 let room, role='', pending=false, online='', nowOn=new Set();
+const gname=a=>GENRES.find(g=>g[0]===BY.get(a).g)[1].replace('特集 ','');
 const rkey=()=>S.run+'.'+S.rk;
 const buzzable=()=>S.view==='play'&&S.ph!=='ans'&&!S.buzz&&(S.mode!=='host'||S.phones);
 function send(){
   if(role!=='host'||!room||!S)return; const a=S.order[S.i], P=S.view==='play';
-  const ph=!S.phones?'off':S.view==='setup'?'lobby':S.view==='result'?'end':S.ph==='ans'?'ans':S.buzz?'buzz':'open';
-  room.emit('state',{r:rkey(),ph,b:P?S.buzz:0,bn:P&&S.buzz?S.players.find(p=>p.id===S.buzz)?.n||'':'',o:P?S.out:[],w:P?S.win[a]||[]:[],a:ph==='ans'?a:'',i:S.i+1,t:S.total,
+  const ph=!S.phones?'off':S.view==='setup'?'lobby':S.view==='board'?'pick':S.view==='result'?'end':S.ph==='ans'?'ans':S.buzz?'buzz':'open';
+  room.emit('state',{r:rkey(),ph,b:P?S.buzz:0,bn:P&&S.buzz?S.players.find(p=>p.id===S.buzz)?.n||'':'',o:P?S.out:[],w:P?S.win[a]||[]:[],a:ph==='ans'?a:'',i:S.i+1,t:S.total,lb:P&&S.panel?gname(S.order[S.i])+' '+worth(a)+'点':'',
     ps:S.players.filter(p=>p.c?.length).map(p=>[p.id,score(p),p.c])}).catch(()=>{})}
 function link(cid,n){                  // 同じ名前なら同じチーム。司会が消した人は名前を入れ直すまで戻さない
   if(S.names[cid]===n)return false; S.names[cid]=n;
@@ -228,11 +239,21 @@ function deal(){                       // 均等:ジャンルを1周ずつ回る
   while(out.length<p.length){let gs=shuffle(Object.keys(m).filter(g=>m[g].length)); if(gs.length>1&&gs[0]===last)gs.push(gs.shift());
     gs.forEach(g=>{out.push(m[g].pop());last=g})}
   return out}
-const score=p=>(p.adj||0)+Object.values(S.win).filter(w=>w.includes(p.id)).length-(S.minus?Object.values(S.miss).filter(w=>w.includes(p.id)).length:0);
+/* パネル:q.p が難易度の点数(10〜50)。5段階とも残っているジャンルから列を選ぶ。S.order は 列×5 の順に並ぶ */
+const plain=q=>(q.q+q.x).replace(/\{([^|{}]+)\|[^|{}]*\}/g,'$1');
+const LV=[10,20,30,40,50];
+function columns(){const m={};pool().forEach(q=>((m[q.g]=m[q.g]||{})[q.p]=m[q.g][q.p]||[]).push(q.a));return Object.entries(m).filter(([,l])=>LV.every(p=>l[p]?.length))}
+function dealPanel(){const c=shuffle(columns()).slice(0,S.cols),o=GENRES.map(g=>g[0]);c.sort((x,y)=>o.indexOf(x[0])-o.indexOf(y[0]));
+  S.gs=c.map(x=>x[0]);
+  const got=[],leak=a=>got.some(b=>{const p=BY.get(a),q=BY.get(b);return b.length>2&&plain(p).includes(b)||a.length>2&&plain(q).includes(a)});   // 同じ盤で答えをばらし合う組を避ける
+  return c.flatMap(([,l])=>LV.map(p=>{const L=shuffle(l[p]),a=L.find(a=>!leak(a))||L[0];got.push(a);return a}))}
+const spare=()=>{const q=cur();return shuffle(QS.filter(x=>x.g===q.g&&x.p===q.p&&!S.order.includes(x.a)&&!S.used.includes(x.a)))[0]};
+const worth=a=>S.pts[a]||1, sum=(m,p)=>Object.entries(m).reduce((t,[a,w])=>t+(w.includes(p.id)?worth(a):0),0);
+const score=p=>(p.adj||0)+sum(S.win,p)-(S.minus?sum(S.miss,p):0);
 const cur=()=>BY.get(S.order[S.i]);
 const open=()=>S.ph==='ans'||S.mode==='host';
 const units=q=>q.match(/\{[^|{}]+\|[^|{}]*\}|[\s\S]/gu)||[];
-const mark=()=>{const a=S.order[S.i];if(a&&!S.used.includes(a))S.used.push(a)};
+const mark=()=>{const a=S.order[S.i];if(!S.done.includes(S.i))S.done.push(S.i);if(a&&!S.used.includes(a))S.used.push(a)};
 
 function beep(kind){ if(!S.sound)return; try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
   const T={buzz:[[988,0,.13],[784,.14,.3]],ok:[[1047,0,.12],[1319,.13,.12],[1568,.26,.3]],ng:[[150,0,.5]],end:[[440,0,.18],[440,.24,.18]]}[kind];
@@ -244,7 +265,7 @@ const press=(k,v,label)=>`<button type="button" id="${k}-${v}" data-set="${k}" d
 function setup(){
   const u=new Set(S.used), chip=([id,n])=>{const all=QS.filter(q=>q.g===id),r=all.filter(q=>!u.has(q.a)).length;
     return `<button type="button" id="g-${id}" data-genre="${id}" aria-pressed="${S.genres.includes(id)}">${esc(n.replace('特集 ',''))}<small>${S.fresh?r:all.length}問</small></button>`};
-  const sp=g=>g[1].startsWith('特集'), n=pool().length;
+  const sp=g=>g[1].startsWith('特集'), n=S.game==='panel'?Math.min(S.cols,columns().length):pool().length;
   return `<main class="setup"><h1>ふりかえりクイズ出題機</h1><div class="cols"><div>
   <section class="board pad"><h2>どのジャンルから出す?</h2>
     <div class="row links"><button type="button" id="p-all" data-pick="all">すべて選ぶ</button><button type="button" id="p-sp" data-pick="sp">特集だけ</button><button type="button" id="p-no" data-pick="no">特集以外</button><button type="button" id="p-none" data-pick="none">全部はずす</button></div>
@@ -257,52 +278,64 @@ function setup(){
     ${S.players.length?`<ul class="people">${S.players.map(p=>`<li><input type="text" id="n-${p.id}" data-name="${p.id}" value="${esc(p.n)}" maxlength="20" aria-label="名前">${p.c?.some(c=>nowOn.has(c))?'<span class="tag">スマホ接続中</span>':''}<button type="button" id="d-${p.id}" data-del="${p.id}">削除</button></li>`).join('')}</ul>`:'<p class="opt"><small>登録すると、早押しと得点が使えます。登録しなくても出題できます。</small></p>'}
     <form id="add"><input type="text" id="draft" value="${esc(S.draft)}" maxlength="20" placeholder="名前を入力" aria-label="追加する名前" autocomplete="off"><button class="go">追加</button></form></section>
   </div><div>
+  <section class="board pad"><h2>遊び方</h2><div class="modes">
+    ${press('game','flow','順番に出題<small>決めた問題数を続けて出します。1問1点です。</small>')}
+    ${press('game','panel','パネルから選ぶ<small>ジャンルと点数を選んで答えます。10点がやさしく、50点が難問です。</small>')}</div></section>
   <section class="board pad"><h2>出し方</h2><div class="modes">
     ${press('mode','type','1文字ずつ出す<small>早押し向き。途中で止められます。</small>')}
     ${press('mode','all','全文をすぐ出す<small>みんなで画面を見て考えるとき。</small>')}
     ${press('mode','host','司会が読み上げる<small>答えも最初から表示。参加者には画面を見せないでください。</small>')}</div></section>
   <section class="board pad">
-    <div class="opt"><span>問題数</span><div class="row">${[10,20,30,50].map(v=>press('count',v,v+'問')).join('')}${press('count',0,'全部')}</div></div>
+    ${S.game==='panel'?`<div class="opt"><span>並べるジャンルの数</span><small>選んだジャンルがこれより多いときは、抽選で決めます。</small><div class="row">${[3,4,5,6].map(v=>press('cols',v,v+'つ')).join('')}</div></div>`:`<div class="opt"><span>問題数</span><div class="row">${[10,20,30,50].map(v=>press('count',v,v+'問')).join('')}${press('count',0,'全部')}</div></div>`}
     ${S.mode==='type'?`<div class="opt"><span>文字の速さ</span><div class="row">${press('speed','slow','ゆっくり')}${press('speed','mid','ふつう')}${press('speed','fast','はやい')}</div></div>`:''}
     ${S.mode!=='host'?`<div class="opt"><span>制限時間</span><small>問題文が出そろってから数えます。</small><div class="row">${press('limit',0,'なし')}${[10,20,30].map(v=>press('limit',v,v+'秒')).join('')}</div></div>
-    <div class="opt"><span>早押しで間違えたら</span><div class="row">${press('minus',false,'その問題は休み')}${press('minus',true,'休み+1点減点')}</div></div>`:''}
-    <div class="opt"><span>ジャンルの混ぜ方</span><div class="row">${press('even',true,'均等に回す')}${press('even',false,'完全ランダム')}</div></div>
+    <div class="opt"><span>早押しで間違えたら</span><div class="row">${press('minus',false,'その問題は休み')}${press('minus',true,S.game==='panel'?'休み+その点数を減点':'休み+1点減点')}</div></div>`:''}
+    ${S.game==='panel'?'':`<div class="opt"><span>ジャンルの混ぜ方</span><div class="row">${press('even',true,'均等に回す')}${press('even',false,'完全ランダム')}</div></div>`}
     <div class="opt"><span>ふりがな</span><div class="row">${press('ruby',true,'あり')}${press('ruby',false,'なし')}</div></div>
     <div class="opt"><span>効果音</span><div class="row">${press('sound',true,'あり')}${press('sound',false,'なし')}</div></div>
     <div class="opt"><span>一度出した問題</span><small>これまでに${S.used.length}問を出題しました。</small><div class="row">${press('fresh',true,'出さない')}${press('fresh',false,'また出す')}<button type="button" id="wipe" ${S.used.length?'':'disabled'}>記録を消す</button></div></div>
   </section></div></div></main>
-  <div class="startbar"><div><p>${n?`${n}問の中から${S.count?Math.min(S.count,n):n}問を出題`:'出せる問題がありません。ジャンルか「一度出した問題」を見直してください。'}</p>
+  <div class="startbar"><div><p>${S.game==='panel'?(n?`${n}ジャンル×5枚の${n*5}問`:'パネルを作れるジャンルがありません。ジャンルか「一度出した問題」を見直してください。'):n?`${n}問の中から${S.count?Math.min(S.count,n):n}問を出題`:'出せる問題がありません。ジャンルか「一度出した問題」を見直してください。'}</p>
   ${S.total?'<button type="button" id="resume">前回の続き</button>':''}<button type="button" class="go" id="start" ${n?'':'disabled'}>はじめる</button></div></div>`}
+
+/* ---- パネル画面 ---- */
+function board(){
+  const p=S.players.find(p=>p.id===S.pick), all=S.done.length>=S.total;
+  return `<main class="play"><div class="top"><b class="num">残り${S.total-S.done.length}枚</b><span></span>${S.players.length?'<button type="button" id="fix">得点を直す</button>':''}<button type="button" id="fs">全画面</button><button type="button" id="quit">終了</button></div>
+  <p class="turn">${all?'すべてのパネルが開きました。':p?`次に選ぶのは、${esc(p.n)}さん`:'ジャンルと点数を選んでください'}</p>
+  <div class="panel">${S.gs.map((g,c)=>{const n=GENRES.find(x=>x[0]===g)[1].replace('特集 ','');return `<h2>${esc(n)}</h2>`+LV.map((v,k)=>{const i=c*5+k,d=S.done.includes(i);return `<button type="button" id="c-${i}" data-cell="${i}" class="${d?'done':''}" aria-label="${esc(n)} ${v}点${d?'(出題済み)':''}">${v}</button>`}).join('')}).join('')}</div>
+  ${S.players.length?`<div class="scores">${S.players.map(p=>`<span>${esc(p.n)}<b class="num">${score(p)}</b></span>`).join('')}</div>`:''}
+  ${all?'<div class="act"><button type="button" class="go" id="toresult">結果を見る</button></div>':''}</main>`}
 
 /* ---- 出題画面 ---- */
 function play(){
-  const q=cur(),U=units(q.q),full=S.mode!=='type'||S.ph==='ans',o=open(),a=S.order[S.i],w=S.win[a]||[],b=S.players.find(p=>p.id===S.buzz);
+  const last=S.panel?S.done.length>=S.total:S.i+1>=S.total, q=cur(),U=units(q.q),full=S.mode!=='type'||S.ph==='ans',o=open(),a=S.order[S.i],w=S.win[a]||[],b=S.players.find(p=>p.id===S.buzz);
   if(full)S.sh=U.length;
   const done=S.sh>=U.length, name=GENRES.find(g=>g[0]===q.g)[1];
-  const main=o?`<button type="button" class="go" id="next">${S.i+1<S.total?'次の問題':'結果を見る'}</button>`
+  const main=o?`<button type="button" class="go" id="next">${last?'結果を見る':S.panel?'パネルに戻る':'次の問題'}</button>`
     :`${S.mode==='type'&&!done&&!b?`<button type="button" id="stop">${S.ph==='read'?'止める':'続きを出す'}</button>`:''}<button type="button" class="go" id="show">答えを見る</button>`;
-  return `<main class="play ${S.ruby?'':'noruby'}"><div class="top"><b class="num">${S.i+1} / ${S.total}</b><span>${esc(name)}</span>
+  return `<main class="play ${S.ruby?'':'noruby'}"><div class="top"><b class="num">${S.panel?worth(a)+'点':`${S.i+1} / ${S.total}`}</b><span>${esc(name)}</span>
     ${S.players.length?'<button type="button" id="fix">得点を直す</button>':''}<button type="button" id="fs">全画面</button><button type="button" id="quit">終了</button></div>
   <section class="board qb" id="qb" tabindex="0" aria-label="問題"><div><p class="q" id="q">${U.map((u,i)=>`<i${i<S.sh?'':' class="h"'}>${ruby(u)}</i>`).join('')}</p>
     ${o?`<div class="ans"><b>${esc(q.a)}</b>${q.r?`<em>${esc(q.r)}</em>`:''}<p>${ruby(q.x)}</p></div>`:''}</div></section>
   ${S.limit&&!o?`<div class="time" id="time" role="timer" aria-label="残り時間"><i></i></div>`:''}
   ${b&&S.ph!=='ans'?`<div class="who"><span>${esc(b.n)}さん、答えをどうぞ</span><button type="button" id="ok">正解</button><button type="button" class="ng" id="ng">不正解</button></div>`:''}
-  ${S.players.length?`<p class="hint">${o?'正解した人を押すと1点入ります(もう一度押すと取り消し)':'わかった人の名前を押す(キーボードは数字キー)'}</p>
+  ${S.players.length?`<p class="hint">${o?'正解した人を押すと${worth(a)}点入ります(もう一度押すと取り消し)':'わかった人の名前を押す(キーボードは数字キー)'}</p>
   <div class="team">${S.players.map((p,i)=>`<button type="button" id="t-${p.id}" data-team="${p.id}" class="${o&&w.includes(p.id)?'win':S.ph==='ans'?'':S.buzz===p.id?'now':S.out.includes(p.id)?'miss':''}" ${o?`aria-pressed="${w.includes(p.id)}"`:(S.buzz||S.out.includes(p.id))?'disabled':''}><span>${i<9?`<kbd>${i+1}</kbd>`:''}${esc(p.n)}</span><b class="num">${score(p)}</b></button>`).join('')}</div>`:''}
-  <div class="act"><button type="button" id="prev" ${S.i?'':'disabled'}>前へ</button>${o&&S.mode!=='host'?'':'<button type="button" id="skip">別の問題に</button>'}${main}</div></main>`}
+  <div class="act">${S.panel?(o?'':'<button type="button" id="toboard">パネルへ</button>'):`<button type="button" id="prev" ${S.i?'':'disabled'}>前へ</button>`}${o&&S.mode!=='host'?'':`<button type="button" id="skip" ${S.panel&&!spare()?'disabled':''}>別の問題に</button>`}${main}</div></main>`}
 
 /* ---- 結果 ---- */
 function result(){
-  const ps=S.players.map(p=>({n:p.n,s:score(p)})).sort((a,b)=>b.s-a.s), seen=S.order.slice(0,S.total).filter(a=>S.used.includes(a));
+  const ps=S.players.map(p=>({n:p.n,s:score(p)})).sort((a,b)=>b.s-a.s), seen=S.panel?S.done.map(i=>S.order[i]):S.order.slice(0,S.total).filter(a=>S.used.includes(a));
   return `<main class="result"><h1>結果発表</h1><div class="cols"><div>
   ${ps.length?`<section class="board pad"><ol class="rank">${ps.map(p=>{const r=ps.filter(x=>x.s>p.s).length+1;return `<li class="${r===1?'first':''}"><span class="num">${r}位</span><span>${esc(p.n)}</span><span>${p.s}点</span></li>`}).join('')}</ol></section>`:''}
   <section class="board pad"><div class="row"><button type="button" id="more" class="go">${ps.length?'得点を引き継いで次の回へ':'同じ設定でもう1回'}</button>${ps.length?'<button type="button" id="again">0点からもう1回</button>':''}<button type="button" id="home">設定に戻る</button></div></section></div>
   <section class="board pad"><h2>出した問題 ${seen.length}問</h2><ol class="logs">${seen.map(a=>{const q=BY.get(a),w=(S.win[a]||[]).map(i=>S.players.find(p=>p.id===i)).filter(Boolean).map(p=>p.n);
-    return `<li><p>${ruby(q.q)}</p><p><b>${esc(q.a)}</b>${w.length?' 正解:'+esc(w.join('、')):''}</p></li>`}).join('')}</ol></section></div></main>`}
+    return `<li>${S.panel?`<p><small>${esc(gname(a))} ${worth(a)}点</small></p>`:''}<p>${ruby(q.q)}</p><p><b>${esc(q.a)}</b>${w.length?' 正解:'+esc(w.join('、')):''}</p></li>`}).join('')}</ol></section></div></main>`}
 
 function render(keep){
   clearInterval(tick); const f=document.activeElement?.id, y=scrollY, tx=document.querySelector('.team')?.scrollLeft||0;
-  app.innerHTML={setup,play,result}[S.view](); app.style.height=S.view==='play'?'100%':'';
+  app.innerHTML={setup,play,result,board}[S.view](); app.style.height=S.view==='play'||S.view==='board'?'100%':'';
   scrollTo(0,keep?y:0); const t=document.querySelector('.team'); if(t)t.scrollLeft=tx;
   if(f&&$(f)&&!$(f).disabled)$(f).focus({preventScroll:true});
   if(S.view==='play'){ if(open())document.querySelector('.ans').scrollIntoView({block:'nearest'}); run() }
@@ -325,20 +358,22 @@ function count(){
 
 const ask=(i,ph)=>{S.i=i;S.ph=ph||'read';S.sh=0;S.buzz=0;S.out=[];S.rk++;left=S.limit;if(S.mode==='host')mark();S.view='play';render()};
 const show=()=>{if(S.ph==='ans')return;S.ph='ans';S.buzz=0;mark();render()};
-const next=()=>{if(S.i+1<S.total)ask(S.i+1);else{S.view='result';render()}};
+const next=()=>{if(S.panel){S.view=S.done.length>=S.total?'result':'board';render()}else if(S.i+1<S.total)ask(S.i+1);else{S.view='result';render()}};
 const pause=()=>{if(open()||S.buzz||S.mode!=='type')return;S.ph=S.ph==='read'?'stop':'read';render()};
-const begin=()=>{S.order=deal();S.total=S.count?Math.min(S.count,S.order.length):S.order.length;S.win={};S.miss={};S.run=Math.random().toString(36).slice(2,8);S.rk=0;if(S.total)ask(0);else{S.view='setup';render()}};
+const begin=()=>{S.panel=S.game==='panel';S.order=S.panel?dealPanel():deal();S.total=S.count&&!S.panel?Math.min(S.count,S.order.length):S.order.length;S.win={};S.miss={};S.done=[];S.pick=0;S.pts=S.panel?Object.fromEntries(S.order.map((a,i)=>[a,LV[i%5]])):{};S.run=Math.random().toString(36).slice(2,8);S.rk=0;if(S.total&&S.panel){S.i=0;S.ph='stop';S.buzz=0;S.out=[];S.view='board';render()}else if(S.total)ask(0);else{S.view='setup';render()}};
 const zero=()=>S.players.forEach(p=>p.adj=0);
 function team(id){
   const a=S.order[S.i];
-  if(open()){const w=S.win[a]=S.win[a]||[],k=w.indexOf(id);if(k<0){w.push(id);beep('ok');if(S.mode==='host'&&S.phones){S.ph='ans';S.buzz=0}}else w.splice(k,1);return render()}
+  if(open()){const w=S.win[a]=S.win[a]||[],k=w.indexOf(id);if(k<0){w.push(id);S.pick=id;beep('ok');if(S.mode==='host'&&S.phones){S.ph='ans';S.buzz=0}}else w.splice(k,1);return render()}
   buzz(id)}
 function buzz(id){
   if(!buzzable()||S.out.includes(id))return; S.buzz=id; if(S.ph==='read')S.ph='stop'; beep('buzz'); render()}
 function judge(ok){
   if(!S.buzz)return; const a=S.order[S.i],m=ok?S.win:S.miss; (m[a]=m[a]||[]).push(S.buzz); beep(ok?'ok':'ng');
-  if(ok)return show(); S.out.push(S.buzz);S.buzz=0;S.rk++;if(S.mode==='type')S.ph='read';render()}
-function skip(){ mark(); S.order.splice(S.i,1); S.total=Math.min(S.total,S.order.length);
+  if(ok){S.pick=S.buzz;return show()} S.out.push(S.buzz);S.buzz=0;S.rk++;if(S.mode==='type')S.ph='read';render()}
+function skip(){
+  if(S.panel){const q=spare();if(!q)return;const a=S.order[S.i];if(!S.used.includes(a))S.used.push(a);delete S.miss[a];delete S.win[a];S.pts[q.a]=S.pts[a];delete S.pts[a];S.order[S.i]=q.a;return ask(S.i)}
+  mark(); S.order.splice(S.i,1); S.total=Math.min(S.total,S.order.length);
   if(S.i<S.total)ask(S.i);else{S.view=S.total?'result':'setup';render()}}
 
 function sheet(){
@@ -354,13 +389,14 @@ document.addEventListener('click',e=>{
   if(d.pick){S.genres=GENRES.filter(g=>d.pick==='all'||d.pick!=='none'&&g[1].startsWith('特集')===(d.pick==='sp')).map(g=>g[0]);return render(1)}
   if(d.del){S.players=S.players.filter(p=>p.id!==+d.del);if(S.buzz===+d.del)S.buzz=0;return render(1)}
   if(d.team)return team(+d.team);
+  if(d.cell)return ask(+d.cell,S.done.includes(+d.cell)?'ans':'read');
   if(d.adj){const p=S.players.find(p=>p.id===+d.adj);p.adj=(p.adj||0)+ +d.d;sheet();save();send();dlg.querySelector(`[data-adj="${d.adj}"][data-d="${d.d}"]`).focus();return}
   ({qr(){dlg.innerHTML=`<h2>スマホで読み取って参加</h2><div class="bigqr">${$('qrsvg').innerHTML}</div><button type="button" class="go" data-close>閉じる</button>`;dlg.showModal()},try(){route('join')},
-    start(){zero();begin()},resume(){S.view='play';if(S.ph==='read')S.ph='stop';left=S.limit;render()},wipe(){confirmBox('出題の記録を消しますか?',`${S.used.length}問が、また出るようになります。`,'消す','wipe2')},wipe2(){S.used=[];dlg.close();render(1)},
+    start(){zero();begin()},resume(){S.view=S.panel?'board':'play';if(S.ph==='read')S.ph='stop';left=S.limit;render()},wipe(){confirmBox('出題の記録を消しますか?',`${S.used.length}問が、また出るようになります。`,'消す','wipe2')},wipe2(){S.used=[];dlg.close();render(1)},
     show,next,stop:pause,skip,ok(){judge(true)},ng(){judge(false)},prev(){ask(S.i-1,'ans')},
     fix(){hold();sheet();dlg.showModal()},quit(){hold();confirmBox('クイズを終了しますか?','ここまでの結果を表示します。設定に戻っても、続きから再開できます。','結果を見る','quit2');dlg.querySelector('.row').insertAdjacentHTML('beforeend','<button type="button" id="quit3">設定に戻る</button>')},
     quit2(){dlg.close();S.view='result';render()},quit3(){dlg.close();S.view='setup';render()},
-    home(){S.view='setup';render()},again(){zero();begin()},more(){S.players.forEach(p=>p.adj=score(p));begin()},
+    home(){S.view='setup';render()},toboard(){S.view='board';render()},toresult(){S.view='result';render()},again(){zero();begin()},more(){S.players.forEach(p=>p.adj=score(p));begin()},
     fs(){const x=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();if(x)x.catch(()=>{b.textContent='全画面にできません'});else b.textContent='全画面にできません'}
   })[b.id]?.()});
 document.addEventListener('submit',e=>{e.preventDefault();if(role==='join')return enter();const n=$('draft').value.trim();if(!n)return;S.players.push({id:S.nid++,n,adj:0});S.draft='';render(1);$('draft').focus()});
@@ -372,7 +408,7 @@ document.addEventListener('keydown',e=>{
   if(e.key===' '&&!btn){e.preventDefault();if(open())next();else if(S.mode==='type'&&S.sh<$('q').children.length)pause();else show()}
   else if(e.key==='Enter'&&!btn){e.preventDefault();open()?next():show()}
   else if(e.key==='ArrowRight'){e.preventDefault();open()?next():show()}
-  else if(e.key==='ArrowLeft'&&S.i){e.preventDefault();ask(S.i-1,'ans')}
+  else if(e.key==='ArrowLeft'&&S.i&&!S.panel){e.preventDefault();ask(S.i-1,'ans')}
   else if(S.buzz&&/^[ox]$/i.test(e.key))judge(e.key.toLowerCase()==='o')});
 dlg.addEventListener('cancel',()=>setTimeout(()=>{if(role==='host')render(1)}));
 
@@ -403,13 +439,14 @@ function joinView(){
     else if(G.ph==='off'){say='司会が「スマホで早押し」を使う設定にするのを待っています。';btn='待機中'}
     else if(!me){say='司会の画面に登録しています。';btn='接続中'}
     else if(G.ph==='lobby'){say='参加できました。はじまるまでお待ちください。';btn='待機中'}
+    else if(G.ph==='pick'){say='次のパネルを選んでいます。';btn='待機中'}
     else if(G.ph==='end'){const k=G.ps.filter(p=>p[1]>me[1]).length+1;say=`結果は${me[1]}点。スマホで参加した中で${k}位です。`;btn=k+'位'}
     else if(G.ph==='ans'){const w=G.w.includes(me[0]);say='答え:'+G.a;btn=w?'正解!':'次の問題へ';c=w?'mine':''}
     else if(G.o.includes(me[0])){say='不正解でした。この問題はお休みです。';btn='お休み'}
     else if(G.ph==='buzz'){const m=G.b===me[0];say=m?'答えをどうぞ!':`${G.bn}さんが答えています。`;btn=m?'あなたの番':'おあずけ';c=m?'mine':''}
     else if(sent===G.r){say='押しました。判定を待っています。';btn='押した!'}
     else{say='わかったら押してください。';btn='押す';on=true}
-    h=`<div class="me"><span>${esc(J.n)}</span>${G?.t&&['open','buzz','ans'].includes(G.ph)?`<small>${+G.i} / ${+G.t}問</small>`:''}<b class="num">${me?+me[1]:0}点</b></div><p class="say" role="status">${esc(say)}</p><button type="button" id="buzz" class="${c}" ${on?'':'disabled'}>${esc(btn)}</button>${foot}`}
+    h=`<div class="me"><span>${esc(J.n)}</span>${G?.t&&['open','buzz','ans'].includes(G.ph)?`<small>${G.lb?esc(G.lb):`${+G.i} / ${+G.t}問`}</small>`:''}<b class="num">${me?+me[1]:0}点</b></div><p class="say" role="status">${esc(say)}</p><button type="button" id="buzz" class="${c}" ${on?'':'disabled'}>${esc(btn)}</button>${foot}`}
   if(h===seen)return; const had=document.activeElement?.id==='jname'&&J.on===false&&$('jname'); if(had&&seen.includes('id="jname"')&&h.includes('id="jname"')&&!dropped)return;
   seen=h; app.style.height='100%'; app.innerHTML=`<main class="join">${h}</main>`}
 function joinClick(b){({rename(){J.on=false;keep();joinView();$('jname').focus()},tohost(){route('host')},buzz:press1})[b.id]?.()}
