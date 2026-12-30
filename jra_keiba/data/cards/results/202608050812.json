@@ -1,0 +1,248 @@
+{
+ "race_id": "202608050812",
+ "payouts": [
+  {
+   "bet_type": "単勝",
+   "combo": [
+    5
+   ],
+   "payout": 510.0
+  },
+  {
+   "bet_type": "複勝",
+   "combo": [
+    5
+   ],
+   "payout": 170.0
+  },
+  {
+   "bet_type": "複勝",
+   "combo": [
+    3
+   ],
+   "payout": 270.0
+  },
+  {
+   "bet_type": "複勝",
+   "combo": [
+    7
+   ],
+   "payout": 150.0
+  },
+  {
+   "bet_type": "枠連",
+   "combo": [
+    2,
+    3
+   ],
+   "payout": 2230.0
+  },
+  {
+   "bet_type": "馬連",
+   "combo": [
+    3,
+    5
+   ],
+   "payout": 2580.0
+  },
+  {
+   "bet_type": "ワイド",
+   "combo": [
+    3,
+    5
+   ],
+   "payout": 800.0
+  },
+  {
+   "bet_type": "ワイド",
+   "combo": [
+    5,
+    7
+   ],
+   "payout": 360.0
+  },
+  {
+   "bet_type": "ワイド",
+   "combo": [
+    3,
+    7
+   ],
+   "payout": 830.0
+  },
+  {
+   "bet_type": "馬単",
+   "combo": [
+    5,
+    3
+   ],
+   "payout": 5380.0
+  },
+  {
+   "bet_type": "三連複",
+   "combo": [
+    3,
+    5,
+    7
+   ],
+   "payout": 3540.0
+  },
+  {
+   "bet_type": "三連単",
+   "combo": [
+    5,
+    3,
+    7
+   ],
+   "payout": 21020.0
+  }
+ ],
+ "order": [
+  {
+   "finish": "1",
+   "number": 5.0,
+   "horse_name": "レイピア",
+   "passing": "",
+   "last3f": 33.6
+  },
+  {
+   "finish": "2",
+   "number": 3.0,
+   "horse_name": "ヤブサメ",
+   "passing": "",
+   "last3f": 33.4
+  },
+  {
+   "finish": "3",
+   "number": 7.0,
+   "horse_name": "リリージョワ",
+   "passing": "",
+   "last3f": 33.9
+  },
+  {
+   "finish": "4",
+   "number": 11.0,
+   "horse_name": "インビンシブルパパ",
+   "passing": "",
+   "last3f": 34.4
+  },
+  {
+   "finish": "5",
+   "number": 14.0,
+   "horse_name": "クラスペディア",
+   "passing": "",
+   "last3f": 34.3
+  },
+  {
+   "finish": "6",
+   "number": 4.0,
+   "horse_name": "オタルエバー",
+   "passing": "",
+   "last3f": 33.8
+  },
+  {
+   "finish": "7",
+   "number": 8.0,
+   "horse_name": "ゾンニッヒ",
+   "passing": "",
+   "last3f": 34.0
+  },
+  {
+   "finish": "8",
+   "number": 10.0,
+   "horse_name": "ルシード",
+   "passing": "",
+   "last3f": 34.4
+  },
+  {
+   "finish": "9",
+   "number": 18.0,
+   "horse_name": "エーティーマクフィ",
+   "passing": "",
+   "last3f": 33.9
+  },
+  {
+   "finish": "10",
+   "number": 6.0,
+   "horse_name": "インブロリオ",
+   "passing": "",
+   "last3f": 34.5
+  },
+  {
+   "finish": "11",
+   "number": 13.0,
+   "horse_name": "ヨシノイースター",
+   "passing": "",
+   "last3f": 34.0
+  },
+  {
+   "finish": "12",
+   "number": 9.0,
+   "horse_name": "メイショウソラフネ",
+   "passing": "",
+   "last3f": 34.2
+  },
+  {
+   "finish": "13",
+   "number": 15.0,
+   "horse_name": "フォーゲル",
+   "passing": "",
+   "last3f": 33.9
+  },
+  {
+   "finish": "14",
+   "number": 1.0,
+   "horse_name": "ジェニファー",
+   "passing": "",
+   "last3f": 34.8
+  },
+  {
+   "finish": "15",
+   "number": 17.0,
+   "horse_name": "ナムラクララ",
+   "passing": "",
+   "last3f": 34.3
+  },
+  {
+   "finish": "16",
+   "number": 2.0,
+   "horse_name": "モズナナスター",
+   "passing": "",
+   "last3f": 34.7
+  },
+  {
+   "finish": "17",
+   "number": 12.0,
+   "horse_name": "デアヴェローチェ",
+   "passing": "",
+   "last3f": 34.7
+  },
+  {
+   "finish": "取消",
+   "number": 16.0,
+   "horse_name": "ビッグシーザー",
+   "passing": "",
+   "last3f": null
+  }
+ ],
+ "surface": "芝",
+ "distance": 1200,
+ "final_win_odds": {
+  "1": 18.9,
+  "2": 87.1,
+  "3": 10.6,
+  "4": 167.9,
+  "5": 5.1,
+  "6": 11.2,
+  "7": 3.2,
+  "8": 166.4,
+  "9": 118.9,
+  "10": 25.6,
+  "11": 13.6,
+  "12": 14.7,
+  "13": 38.9,
+  "14": 15.6,
+  "15": 23.1,
+  "17": 39.9,
+  "18": 7.1
+ }
+}
