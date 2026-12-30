@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Grave Stone 頒布カウンター</title>
+<meta name="claude:search" content="同人誌即売会のスペースで使う会計・部数カウンター。本の形のボタンを1回タップすると1冊売れた記録になり、合計金額とお釣りが出る。閉会後は残部数を入れると売れた数と現金の過不足を計算する。墓石の形をした大きなボタンが並ぶ。レジ、POS、売上メモ。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16191d);--ink:light-dark(#1b1f24,#f1f1ee);--soft:light-dark(#5a616a,#a9b0b8);--line:light-dark(#c9cdd1,#3b424a);--stone:light-dark(#3d454e,#4a545f);--top:#262b31;--hot:light-dark(#c8233c,#ff6b7d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;overflow-x:clip;touch-action:manipulation}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--line);background:none;padding:8px 14px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+header{background:var(--top);color:#fff;padding:12px 16px 0}
+header>div,main{max-width:900px;margin:auto}
+h1{font-size:18px;margin:0;line-height:1.3}
+nav{display:flex;gap:4px;margin-top:6px}
+nav button{border:0;border-radius:8px 8px 0 0;color:#d3d8dd}
+nav button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:700}
+main{padding:16px}
+h2{font-size:22px;margin:0 0 4px;line-height:1.25}
+p{margin:0 0 14px;color:var(--soft)}
+#now{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;min-height:96px;margin-bottom:12px}
+#now b{font-size:44px;line-height:1.05;font-variant-numeric:tabular-nums}
+#change{flex:1 1 220px;color:var(--soft);font-variant-numeric:tabular-nums}
+#tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#tiles button{min-height:168px;border:0;border-radius:44px 44px 6px 6px;background:var(--stone);color:#fff;border-bottom:10px solid var(--top);padding:20px 8px 8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;user-select:none;-webkit-user-select:none}
+#tiles button:active{background:var(--hot)}
+#tiles strong{font-size:42px;line-height:1;font-variant-numeric:tabular-nums}
+#tiles span{font-size:14px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+#tiles small{font-size:13px;color:#e3e6e9}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.row button{flex:1 1 130px}
+.hot{background:var(--hot);border-color:var(--hot);color:light-dark(#fff,#16191d);font-weight:700}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:14px 0}
+legend{padding:0;float:left;width:100%;font-weight:700;margin-bottom:6px}
+legend+*{clear:both}
+.f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.f .w{grid-column:1/-1}
+label{font-size:14px;color:var(--soft);display:block}
+input{display:block;width:100%;min-height:44px;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:8px;padding:8px 10px}
+output{display:block;margin-top:8px;font-variant-numeric:tabular-nums}
+output.bad{color:var(--hot);font-weight:700}
+#total{font-size:28px;font-weight:700;line-height:1.3}
+#warn{color:var(--hot);font-weight:700}
+textarea{width:100%;height:150px;font:14px/1.5 monospace;margin-top:10px;background:var(--bg);color:var(--ink)}
+@media(min-width:700px){#tiles button{min-height:200px}#tiles span{font-size:17px}#tiles strong{font-size:56px}}
+</style>
+</head>
+<body>
+<header><div><h1>Grave Stone 頒布カウンター</h1>
+<nav><button id="tab-sell" data-v="sell">頒布</button><button id="tab-close" data-v="close">締め</button><button id="tab-set" data-v="set">本の設定</button></nav></div></header>
+<main>
+<div id="warn" role="alert" hidden>この端末では記録を保存できません。ページを閉じると消えます。</div>
+<section id="v-sell">
+  <div id="now" aria-live="polite"><b id="sum"></b><div id="change"></div></div>
+  <div id="tiles"></div>
+  <div class="row"><button id="undo">1冊取り消す</button><button id="next">次の人へ</button></div>
+</section>
+<section id="v-close" hidden>
+  <h2>残った冊数を数えて入力</h2>
+  <p>頒布中に押し忘れても、持込数 − 残部 − 見本で売れた数が出ます。</p>
+  <div id="closeList"></div>
+  <fieldset><legend>現金の確認</legend><div class="f">
+    <label>最初の釣り銭<input id="float" inputmode="numeric"></label>
+    <label>今ある現金<input id="cash" inputmode="numeric"></label></div>
+    <output id="cashOut"></output></fieldset>
+  <output id="total"></output>
+  <div class="row"><button id="copy" class="hot">結果をコピー</button></div>
+  <textarea id="text" readonly aria-label="結果のテキスト" hidden></textarea>
+</section>
+<section id="v-set" hidden>
+  <h2>持っていく本</h2>
+  <p>入力するとすぐ保存されます。見本や献本で売らずに減る冊数は「見本」に入れます。</p>
+  <div id="setList"></div>
+  <div class="row"><button id="add">本を追加</button><button id="reset">売上と残部を0に戻す</button></div>
+</section>
+</main>
+<script>
+{
+const KEY='gravestone-c109', GAP=30000, $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=v=>{const s=String(v??'').normalize('NFKC').replace(/[,\s円冊]/g,'');return /^\d+$/.test(s)?+s:null};
+const yen=n=>(n<0?'−':'')+Math.abs(n).toLocaleString('ja-JP')+'円';
+let S={books:[
+  {id:'new',name:'C109新刊',price:'',stock:'',sample:'',left:''},
+  {id:'yukari',name:'ゆかりさんだーいすき!',price:'',stock:'',sample:'',left:''},
+  {id:'tohoku2',name:'東北家は今日も平和です！2',price:'',stock:'',sample:'',left:''},
+  {id:'tohoku',name:'東北家は今日も平和です！',price:'',stock:'',sample:'',left:''},
+  {id:'sis2',name:'姉妹でもえっちしたい！！2',price:'',stock:'',sample:'',left:''},
+  {id:'sis1',name:'姉妹でもえっちしたい',price:'',stock:'',sample:'',left:''},
+  {id:'old1',name:'既刊A（題名未入力）',price:'',stock:'',sample:'',left:''},
+  {id:'old2',name:'既刊B（題名未入力）',price:'',stock:'',sample:'',left:''},
+  {id:'old3',name:'既刊C（題名未入力）',price:'',stock:'',sample:'',left:''}
+],log:[],float:'',cash:'',cut:0};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.books&&d.log)S=d}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));$('warn').hidden=true}catch(e){$('warn').hidden=false}};
+const book=id=>S.books.find(b=>b.id===id);
+const taps=id=>S.log.filter(l=>l.id===id).length;
+const price=l=>l.p??num(book(l.id)?.price);
+
+// 直前のタップから30秒以内は同じお客さんとして合計する
+function current(){
+  const out=[];let last=Date.now();
+  for(let i=S.log.length-1;i>=0;i--){const l=S.log[i];if(l.t<=S.cut||last-l.t>GAP)break;out.push(l);last=l.t}
+  return out;
+}
+function drawNow(){
+  const c=current(),ps=c.map(price),sum=ps.reduce((a,p)=>a+(p??0),0);
+  if(!c.length){$('sum').textContent=S.log.length+'冊';$('change').textContent='売れた本をタップ。30秒あくと次の人に切り替わります。';return}
+  $('sum').textContent=ps.includes(null)?c.length+'冊':yen(sum);
+  $('change').textContent=ps.includes(null)?'価格が未設定の本があります。「本の設定」で入力すると合計とお釣りが出ます。'
+    :c.length+'冊。お釣り '+[1000,2000,5000,10000].filter(x=>x>sum).map(x=>x.toLocaleString()+'円→'+yen(x-sum)).join('、');
+}
+function drawSell(){
+  $('tiles').innerHTML=S.books.map(b=>{const n=taps(b.id),st=num(b.stock),p=num(b.price);
+    return `<button data-id="${esc(b.id)}"><span>${esc(b.name||'（無題）')}</span><strong>${n}</strong><small>${p===null?'価格未設定':yen(p)}${st===null?'':'・残り'+(st-n-(num(b.sample)??0))}</small></button>`}).join('');
+  $('undo').disabled=!S.log.length;drawNow();
+}
+// 残部が入力されていれば差し引き、なければタップ数を売れた数とする
+function result(b){
+  const n=taps(b.id),st=num(b.stock),lf=num(b.left),byCount=st!==null&&lf!==null;
+  const sold=byCount?st-lf-(num(b.sample)??0):n,logs=S.log.filter(l=>l.id===b.id),p=num(b.price);
+  const known=logs.every(l=>price(l)!==null);
+  const tapped=logs.reduce((a,l)=>a+(price(l)??0),0);
+  const money=sold===n&&known?tapped:p===null?null:known?tapped+(sold-n)*p:null;
+  return{n,sold,byCount,money};
+}
+function drawClose(){
+  let all=0,yenAll=0,miss=false,bad=false;
+  for(const b of S.books){const r=result(b),o=$('o-'+b.id);all+=r.sold;
+    if(r.sold<0)bad=true;
+    if(r.money===null)miss=true;else yenAll+=r.money;
+    o.className=r.sold<0?'bad':'';
+    o.textContent=r.sold<0?'残部と見本の合計が持込数を超えています。':r.byCount?`${r.sold}冊売れた（タップ ${r.n}冊${r.sold===r.n?'、一致':`、差 ${r.sold-r.n>0?'+':'−'}${Math.abs(r.sold-r.n)}`}）`
+      :`${r.n}冊（タップ数）。${num(b.stock)===null?'持込数を設定すると残部からも計算できます。':'残部を入れると確認できます。'}`}
+  $('total').textContent=bad?'冊数を確認してください':`合計 ${all}冊　${miss?'価格未設定の本あり':yen(yenAll)}`;
+  const f=num(S.float),c=num(S.cash),o=$('cashOut');o.className='';
+  if(f===null||c===null||miss||bad)o.textContent='釣り銭、現金、全部の価格が入ると過不足が出ます。';
+  else{const d=c-f-yenAll;o.className=d?'bad':'';o.textContent=d?`${yen(Math.abs(d))} ${d>0?'多い':'足りない'}`:'ぴったり合っています。'}
+  $('text').value=['タイトル\t価格\t持込\t見本\t残部\t売れた数\t金額',...S.books.map(b=>{const r=result(b);return[b.name,b.price,b.stock,b.sample,b.left,r.sold,r.money??''].join('\t')}),`合計\t\t\t\t\t${all}\t${miss?'':yenAll}`].join('\n');
+}
+const field=(b,k,t,w)=>`<label${w?' class="w"':''}>${t}<input id="${k}-${esc(b.id)}" data-b="${esc(b.id)}" data-k="${k}" value="${esc(b[k])}"${w?'':' inputmode="numeric"'} autocomplete="off"></label>`;
+function drawForms(){
+  $('closeList').innerHTML=S.books.map(b=>`<fieldset><legend>${esc(b.name||'（無題）')}</legend><div class="f">${field(b,'left','残部')}</div><output id="o-${esc(b.id)}"></output></fieldset>`).join('');
+  $('setList').innerHTML=S.books.map(b=>`<fieldset><div class="f">${field(b,'name','タイトル',1)}${field(b,'price','価格（円）')}${field(b,'stock','持込数')}${field(b,'sample','見本')}</div>${taps(b.id)?'':`<div class="row"><button data-del="${esc(b.id)}">この本を外す</button></div>`}</fieldset>`).join('');
+  $('float').value=S.float;$('cash').value=S.cash;
+}
+function show(v){
+  for(const x of['sell','close','set']){$('v-'+x).hidden=x!==v;$('tab-'+x).setAttribute('aria-pressed',x===v)}
+  drawForms();drawSell();drawClose();disarm();
+}
+let armed=0;
+function disarm(){clearTimeout(armed);armed=0;$('reset').textContent='売上と残部を0に戻す';$('reset').className=''}
+document.querySelector('nav').onclick=e=>{const v=e.target.dataset.v;if(v)show(v)};
+$('tiles').onclick=e=>{const t=e.target.closest('button');if(!t)return;
+  S.log.push({id:t.dataset.id,t:Date.now(),p:num(book(t.dataset.id).price)});save();drawSell();
+  try{navigator.vibrate?.(30)}catch(x){}};
+$('undo').onclick=()=>{S.log.pop();save();drawSell()};
+$('next').onclick=()=>{S.cut=Date.now();save();drawNow()};
+document.addEventListener('input',e=>{const d=e.target.dataset,i=e.target.id;
+  if(d.b)book(d.b)[d.k]=e.target.value;else if(i==='float'||i==='cash')S[i]=e.target.value;else return;
+  save();drawClose()});
+$('add').onclick=()=>{const b={id:'b'+Date.now(),name:'',price:'',stock:'',sample:'',left:''};S.books.push(b);save();drawForms();$('name-'+b.id).focus()};
+$('setList').onclick=e=>{const id=e.target.dataset.del;if(!id)return;S.books=S.books.filter(b=>b.id!==id);save();drawForms()};
+$('reset').onclick=()=>{
+  if(!armed){$('reset').textContent='もう一度押すと消えます';$('reset').className='hot';armed=setTimeout(disarm,4000);return}
+  S.log=[];S.cash='';S.books.forEach(b=>b.left='');save();show('set')};
+$('copy').onclick=async()=>{const t=$('text');
+  try{await navigator.clipboard.writeText(t.value);$('copy').textContent='コピーしました'}
+  catch(e){t.hidden=false;t.focus();t.select();$('copy').textContent='下の文字を長押しでコピー'}
+  setTimeout(()=>$('copy').textContent='結果をコピー',2500)};
+setInterval(drawNow,1000);
+save();show('sell');
+}
+</script>
+</body>
+</html>
